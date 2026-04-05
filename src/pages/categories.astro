@@ -1,0 +1,151 @@
+---
+import Base from '../layouts/Base.astro';
+import { DB } from '../data/drinks.js';
+import { getCategories, categorySlug, catDescription, getDrinksByCategory } from '../data/utils.js';
+
+const categories = getCategories(DB);
+
+const catStats = categories.map(cat => {
+  const drinks = getDrinksByCategory(DB, cat);
+  const cals = drinks.map(d => d.cal).filter(c => c > 0);
+  const minCal = Math.min(...cals);
+  const maxCal = Math.max(...cals);
+  const names = [...new Set(drinks.map(d => d.name))];
+  return { cat, count: drinks.length, names: names.length, minCal, maxCal };
+});
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "name": "Dutch Bros Coffee Menu Categories",
+  "description": "All Dutch Bros menu categories with full nutrition data — calories, sugar, caffeine and more.",
+  "numberOfItems": categories.length,
+  "itemListElement": categories.map((cat, i) => ({
+    "@type": "ListItem",
+    "position": i + 1,
+    "name": cat,
+    "url": `https://dutchbrosnutritioncalculator.netlify.app/category/${categorySlug(cat)}`
+  }))
+};
+---
+<Base
+  title="Dutch Bros Menu Categories — Full Nutrition Data 2026"
+  description="Browse all 13 Dutch Bros menu categories. Click any category to see full nutrition facts — calories, sugar, caffeine, protein — for every drink and size."
+  schema={schema}
+>
+
+<div class="breadcrumb">
+  <a href="/">Home</a>
+  <span>›</span>
+  <span>All Categories</span>
+</div>
+
+<div class="section">
+  <div class="section-inner">
+    <div class="section-label">Full menu</div>
+    <h1 class="section-title">Dutch Bros Menu — All Categories</h1>
+    <p class="section-sub">Every Dutch Bros category, with full nutrition data for every drink, size, and style. Click a category to dive in.</p>
+
+    <div class="cat-grid">
+      {catStats.map(({ cat, count, names, minCal, maxCal }) => (
+        <a href={`/category/${categorySlug(cat)}`} class="cat-card">
+          <div class="cat-card-name">{cat}</div>
+          <div class="cat-card-meta">{names} drinks · {count} variations</div>
+          <div class="cat-card-cal">{minCal}–{maxCal} cal</div>
+          <div class="cat-card-desc">{catDescription(cat)}</div>
+          <div class="cat-card-cta">View nutrition →</div>
+        </a>
+      ))}
+    </div>
+
+    <div class="cta-box">
+      <h2>Want to compare or filter?</h2>
+      <p>Use the interactive calculator to search, filter by dietary needs, and compare any two drinks side by side.</p>
+      <a href="/#calculator" class="cta-btn">Open the calculator →</a>
+    </div>
+  </div>
+</div>
+
+<style>
+.cat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+  margin-bottom: 3rem;
+}
+.cat-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.cat-card:hover {
+  border-color: var(--brand-light);
+  box-shadow: var(--shadow);
+}
+.cat-card-name {
+  font-family: var(--font-head);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text);
+}
+.cat-card-meta {
+  font-size: 12px;
+  color: var(--text3);
+  font-weight: 500;
+}
+.cat-card-cal {
+  font-size: 13px;
+  color: var(--brand);
+  font-weight: 600;
+  margin-top: 2px;
+}
+.cat-card-desc {
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.55;
+  margin-top: 4px;
+  flex: 1;
+}
+.cat-card-cta {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--brand);
+  margin-top: 8px;
+}
+.cta-box {
+  background: var(--brand);
+  color: #fff;
+  border-radius: var(--radius);
+  padding: 2rem;
+  text-align: center;
+}
+.cta-box h2 {
+  font-family: var(--font-head);
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+.cta-box p {
+  font-size: 15px;
+  opacity: 0.85;
+  margin-bottom: 1.25rem;
+}
+.cta-btn {
+  background: #fff;
+  color: var(--brand);
+  padding: 10px 24px;
+  border-radius: 100px;
+  font-weight: 600;
+  font-size: 14px;
+  display: inline-block;
+  transition: opacity 0.15s;
+}
+.cta-btn:hover { opacity: 0.9; }
+</style>
+
+</Base>

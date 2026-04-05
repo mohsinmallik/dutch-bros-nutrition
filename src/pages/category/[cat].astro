@@ -1,0 +1,255 @@
+---
+import Base from '../../layouts/Base.astro';
+import { DB } from '../../data/drinks.js';
+import { getCategories, categorySlug, drinkSlug, catDescription, getDrinksByCategory, getUniqueNames } from '../../data/utils.js';
+
+export async function getStaticPaths() {
+  const categories = getCategories(DB);
+  return categories.map(cat => ({
+    params: { cat: categorySlug(cat) },
+    props: { cat }
+  }));
+}
+
+const { cat } = Astro.props;
+const drinks = getDrinksByCategory(DB, cat);
+const uniqueNames = getUniqueNames(DB, cat);
+const styles = [...new Set(drinks.map(d => d.style))];
+const sizes = [...new Set(drinks.map(d => d.size))];
+
+// Stats for the category
+const cals = drinks.map(d => d.cal).filter(c => c > 0);
+const sugars = drinks.map(d => d.sugar);
+const caffeines = drinks.map(d => d.caffeine);
+const minCal = Math.min(...cals);
+const maxCal = Math.max(...cals);
+const maxSugar = Math.max(...sugars);
+const maxCaffeine = Math.max(...caffeines);
+const dairyFree = drinks.filter(d => !d.allergy).length;
+
+// Group drinks by name for the table
+const drinksByName = uniqueNames.map(name => {
+  const variations = drinks.filter(d => d.name === name);
+  // Get the "medium" or first variation for the summary row
+  const medium = variations.find(d => d.size === 'Medium' && d.style === 'Iced')
+    || variations.find(d => d.size === 'Medium')
+    || variations[0];
+  return { name, medium, variations, count: variations.length };
+});
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "name": `Dutch Bros ${cat} — Nutrition Facts`,
+  "description": catDescription(cat),
+  "numberOfItems": uniqueNames.length,
+  "itemListElement": drinksByName.map((d, i) => ({
+    "@type": "ListItem",
+    "position": i + 1,
+    "name": d.name,
+    "url": `https://dutchbrosnutritioncalculator.netlify.app/drink/${drinkSlug(d.medium)}`
+  }))
+};
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://dutchbrosnutritioncalculator.netlify.app/" },
+    { "@type": "ListItem", "position": 2, "name": "Categories", "item": "https://dutchbrosnutritioncalculator.netlify.app/categories" },
+    { "@type": "ListItem", "position": 3, "name": cat }
+  ]
+};
+---
+
+<Base
+  title={`Dutch Bros ${cat} Calories & Nutrition Facts 2026`}
+  description={`Full nutrition facts for all Dutch Bros ${cat} drinks — calories, sugar, caffeine, protein and more for every size and style. Updated 2026.`}
+  schema={schema}
+>
+<script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+
+<div class="breadcrumb">
+  <a href="/">Home</a>
+  <span>›</span>
+  <a href="/categories">All Categories</a>
+  <span>›</span>
+  <span>{cat}</span>
+</div>
+
+<div class="cat-hero">
+  <div class="cat-hero-inner">
+    <div class="section-label">{drinks.length} variations</div>
+    <h1 class="section-title">Dutch Bros {cat} — Nutrition Facts</h1>
+    <p class="section-sub">{catDescription(cat)}</p>
+    <div class="stat-row">
+      <div class="stat-pill"><span class="stat-val">{uniqueNames.length}</span> drinks</div>
+      <div class="stat-pill"><span class="stat-val">{minCal}–{maxCal}</span> calories</div>
+      <div class="stat-pill"><span class="stat-val">{maxCaffeine}mg</span> max caffeine</div>
+      {dairyFree > 0 && <div class="stat-pill good"><span class="stat-val">{dairyFree}</span> dairy-free</div>}
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-inner">
+
+    <!-- DRINKS TABLE -->
+    <h2 class="block-title">All {cat} Drinks</h2>
+    <p class="block-sub">Click any drink to see full nutrition facts for every size and style.</p>
+
+    <div class="drinks-grid">
+      {drinksByName.map(({ name, medium, variations, count }) => (
+        <a href={`/drink/${drinkSlug(medium)}`} class="drink-card">
+          <div class="drink-card-name">{name}</div>
+          <div class="drink-card-meta">{count} variation{count !== 1 ? 's' : ''}</div>
+          <div class="drink-card-stats">
+            <span class="dstat" style={`color:${medium.cal <= 200 ? '#1a6b4a' : medium.cal <= 500 ? '#e8a020' : '#c83030'}`}>
+              {medium.cal} cal
+            </span>
+            <span class="dstat-sep">·</span>
+            <span class="dstat">{medium.sugar}g sugar</span>
+            <span class="dstat-sep">·</span>
+            <span class="dstat">{medium.caffeine}mg caffeine</span>
+          </div>
+          <div class="drink-card-badge-row">
+            {medium.cal === 0 && <span class="dbadge good">Zero calorie</span>}
+            {medium.cal > 0 && medium.cal < 200 && <span class="dbadge good">Low calorie</span>}
+            {medium.sugar === 0 && <span class="dbadge good">Sugar free</span>}
+            {medium.caffeine === 0 && <span class="dbadge info">Caffeine free</span>}
+            {medium.caffeine > 300 && <span class="dbadge warn">High caffeine</span>}
+            {medium.protein >= 20 && <span class="dbadge good">High protein</span>}
+            {!medium.allergy && <span class="dbadge good">Dairy free</span>}
+          </div>
+          <div class="drink-card-cta">Full nutrition →</div>
+        </a>
+      ))}
+    </div>
+
+    <!-- FULL NUTRITION TABLE -->
+    <h2 class="block-title" style="margin-top:3rem">Complete Nutrition Table</h2>
+    <p class="block-sub">Every variation sorted by calories — lowest to highest.</p>
+
+    <div class="table-wrap">
+      <table class="nut-table">
+        <thead>
+          <tr>
+            <th>Drink</th>
+            <th>Style</th>
+            <th>Size</th>
+            <th>Cal</th>
+            <th>Sugar</th>
+            <th>Caffeine</th>
+            <th>Protein</th>
+            <th>Fat</th>
+            <th>Carbs</th>
+            <th>Sodium</th>
+          </tr>
+        </thead>
+        <tbody>
+          {drinks.sort((a, b) => a.cal - b.cal).map(d => (
+            <tr>
+              <td><a href={`/drink/${drinkSlug(d)}`} class="table-link">{d.name}</a></td>
+              <td>{d.style}</td>
+              <td>{d.size}</td>
+              <td style={`color:${d.cal <= 200 ? '#1a6b4a' : d.cal <= 500 ? '#e8a020' : '#c83030'};font-weight:600`}>{d.cal}</td>
+              <td>{d.sugar}g</td>
+              <td>{d.caffeine}mg</td>
+              <td>{d.protein}g</td>
+              <td>{d.fat}g</td>
+              <td>{d.carbs}g</td>
+              <td>{d.sodium}mg</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- CATEGORY INSIGHTS -->
+    <div class="insights-box">
+      <h2 class="block-title">Quick Insights for {cat}</h2>
+      <div class="insights-mini-grid">
+        <div class="insight-mini">
+          <div class="im-label">Lowest calorie</div>
+          <div class="im-val">{minCal === 0 ? '0 cal' : `${minCal} cal`}</div>
+          <div class="im-drink">{drinks.sort((a,b) => a.cal - b.cal)[0].name} ({drinks.sort((a,b) => a.cal - b.cal)[0].style} {drinks.sort((a,b) => a.cal - b.cal)[0].size})</div>
+        </div>
+        <div class="insight-mini">
+          <div class="im-label">Highest calorie</div>
+          <div class="im-val">{maxCal} cal</div>
+          <div class="im-drink">{drinks.sort((a,b) => b.cal - a.cal)[0].name} ({drinks.sort((a,b) => b.cal - a.cal)[0].style} {drinks.sort((a,b) => b.cal - a.cal)[0].size})</div>
+        </div>
+        <div class="insight-mini">
+          <div class="im-label">Most caffeine</div>
+          <div class="im-val">{maxCaffeine}mg</div>
+          <div class="im-drink">{drinks.sort((a,b) => b.caffeine - a.caffeine)[0].name} ({drinks.sort((a,b) => b.caffeine - a.caffeine)[0].style} {drinks.sort((a,b) => b.caffeine - a.caffeine)[0].size})</div>
+        </div>
+        <div class="insight-mini">
+          <div class="im-label">Most sugar</div>
+          <div class="im-val">{maxSugar}g sugar</div>
+          <div class="im-drink">{drinks.sort((a,b) => b.sugar - a.sugar)[0].name} ({drinks.sort((a,b) => b.sugar - a.sugar)[0].style} {drinks.sort((a,b) => b.sugar - a.sugar)[0].size})</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="back-links">
+      <a href="/categories" class="back-btn">← All Categories</a>
+      <a href="/#calculator" class="back-btn primary">Use Calculator →</a>
+    </div>
+
+  </div>
+</div>
+
+<style>
+.cat-hero { background: var(--brand); color: #fff; padding: 3.5rem 1.5rem 3rem; }
+.cat-hero-inner { max-width: 1100px; margin: 0 auto; }
+.cat-hero .section-label { color: rgba(255,255,255,0.65); }
+.cat-hero .section-title { color: #fff; margin-bottom: 0.75rem; }
+.cat-hero .section-sub { color: rgba(255,255,255,0.78); max-width: 600px; margin-bottom: 1.5rem; }
+.stat-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.stat-pill { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 6px 14px; border-radius: 100px; font-size: 13px; font-weight: 500; }
+.stat-pill.good { background: rgba(232,184,75,0.2); border-color: rgba(232,184,75,0.4); color: #e8b84b; }
+.stat-val { font-weight: 700; }
+
+.block-title { font-family: var(--font-head); font-size: 1.4rem; font-weight: 700; margin-bottom: 0.4rem; letter-spacing: -0.01em; }
+.block-sub { font-size: 14px; color: var(--text2); margin-bottom: 1.5rem; }
+
+.drinks-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+.drink-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 1.25rem; display: flex; flex-direction: column; gap: 5px; transition: border-color 0.15s, box-shadow 0.15s; }
+.drink-card:hover { border-color: var(--brand-light); box-shadow: var(--shadow); }
+.drink-card-name { font-family: var(--font-head); font-size: 15px; font-weight: 700; color: var(--text); }
+.drink-card-meta { font-size: 12px; color: var(--text3); }
+.drink-card-stats { font-size: 13px; color: var(--text2); display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
+.dstat { font-weight: 500; }
+.dstat-sep { color: var(--text3); }
+.drink-card-badge-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.dbadge { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 100px; }
+.dbadge.good { background: #e6f7ee; color: #1a6b4a; }
+.dbadge.warn { background: #fdf5e0; color: #9a6b00; }
+.dbadge.info { background: #e8f0fc; color: #1a4a8a; }
+.drink-card-cta { font-size: 12px; font-weight: 600; color: var(--brand); margin-top: auto; padding-top: 8px; }
+
+.table-wrap { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--border); margin-bottom: 1rem; }
+.nut-table { width: 100%; border-collapse: collapse; font-size: 13px; background: var(--surface); }
+.nut-table th { background: var(--surface2); padding: 10px 12px; text-align: left; font-weight: 600; font-size: 12px; color: var(--text2); border-bottom: 1px solid var(--border); white-space: nowrap; }
+.nut-table td { padding: 9px 12px; border-bottom: 1px solid var(--border); color: var(--text2); white-space: nowrap; }
+.nut-table tr:last-child td { border-bottom: none; }
+.nut-table tr:hover td { background: var(--surface2); }
+.table-link { color: var(--brand); font-weight: 500; }
+.table-link:hover { text-decoration: underline; }
+
+.insights-box { background: var(--surface2); border-radius: var(--radius); padding: 1.5rem; margin-top: 2.5rem; }
+.insights-mini-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem; }
+.insight-mini { background: var(--surface); border-radius: var(--radius-sm); padding: 1rem; border: 1px solid var(--border); }
+.im-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text3); margin-bottom: 4px; }
+.im-val { font-family: var(--font-head); font-size: 1.4rem; font-weight: 800; color: var(--brand); }
+.im-drink { font-size: 12px; color: var(--text2); margin-top: 4px; line-height: 1.4; }
+
+.back-links { display: flex; gap: 12px; margin-top: 2rem; flex-wrap: wrap; }
+.back-btn { padding: 10px 20px; border-radius: 100px; border: 1.5px solid var(--border); font-size: 14px; font-weight: 500; color: var(--text2); transition: all 0.15s; }
+.back-btn:hover { border-color: var(--brand); color: var(--brand); }
+.back-btn.primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+.back-btn.primary:hover { background: var(--brand-light); }
+</style>
+
+</Base>

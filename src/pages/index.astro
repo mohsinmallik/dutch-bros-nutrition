@@ -1,0 +1,1396 @@
+---
+import Base from '../layouts/Base.astro';
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Dutch Bros Nutrition Calculator",
+  "url": "https://dutchbrosnutritioncalculator.netlify.app/",
+  "description": "Interactive nutrition calculator for Dutch Bros Coffee menu items. Find calories, sugar, caffeine, protein, fat and more for all 500+ menu variations.",
+  "applicationCategory": "HealthApplication",
+  "operatingSystem": "Any",
+  "dateModified": "2026-04-04",
+  "inLanguage": "en-US",
+  "isAccessibleForFree": true,
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+};
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type": "Question", "name": "What Dutch Bros drink has the least calories?", "acceptedAnswer": {"@type": "Answer", "text": "The Americano (plain) has just 10–20 calories. The Zero Sugar Strawberry Rebel and Zero Sugar teas also have 0 calories."}},
+    {"@type": "Question", "name": "Which Dutch Bros drink has the most caffeine?", "acceptedAnswer": {"@type": "Answer", "text": "The 9-1-1 Blended Large leads with 440mg of caffeine. The Double Torture Blended Large has 415mg."}},
+    {"@type": "Question", "name": "What is the healthiest drink at Dutch Bros?", "acceptedAnswer": {"@type": "Answer", "text": "For lowest calories: Americano (10–20 cal). For zero sugar: Zero Sugar Rebel or Tea. For highest protein: Protein Latte Hot Large (43g protein)."}}
+  ]
+};
+---
+<Base
+  title="Dutch Bros Nutrition Calculator — Calories, Sugar & Caffeine 2026"
+  description="Free Dutch Bros nutrition calculator. Instantly find calories, sugar, caffeine, protein and more for every drink on the menu. 500+ variations, updated 2026."
+  schema={schema}
+>
+<script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+
+
+/* HERO */
+.hero { background: var(--brand); color: #fff; padding: 5rem 1.5rem 4rem; text-align: center; position: relative; overflow: hidden; }
+.hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 70% 50%, rgba(232,184,75,0.18) 0%, transparent 60%), radial-gradient(ellipse at 20% 80%, rgba(255,255,255,0.06) 0%, transparent 50%); pointer-events: none; }
+.hero-badge { display: inline-block; background: rgba(232,184,75,0.22); border: 1px solid rgba(232,184,75,0.4); color: var(--accent); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; padding: 5px 14px; border-radius: 100px; margin-bottom: 1.25rem; }
+.hero h1 { font-family: var(--font-head); font-size: clamp(2rem, 5vw, 3.4rem); font-weight: 800; line-height: 1.1; margin-bottom: 1rem; letter-spacing: -0.02em; }
+.hero h1 em { color: var(--accent); font-style: normal; }
+.hero p { font-size: 17px; color: rgba(255,255,255,0.78); max-width: 520px; margin: 0 auto 2rem; font-weight: 300; }
+.hero-stats { display: flex; justify-content: center; gap: 2.5rem; flex-wrap: wrap; margin-top: 2rem; }
+.hero-stat { text-align: center; }
+.hero-stat-num { font-family: var(--font-head); font-size: 2rem; font-weight: 800; color: var(--accent); }
+.hero-stat-label { font-size: 13px; color: rgba(255,255,255,0.6); margin-top: 2px; }
+.hero-scroll { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); color: rgba(255,255,255,0.85); padding: 11px 24px; border-radius: 100px; text-decoration: none; font-size: 14px; font-weight: 500; transition: all 0.2s; }
+.hero-scroll:hover { background: rgba(255,255,255,0.2); }
+.arrow-down { display: inline-block; animation: bounce 2s infinite; }
+@keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(3px)} }
+
+/* SECTIONS */
+.section { padding: 4rem 1.5rem; }
+.section-inner { max-width: 1100px; margin: 0 auto; }
+.section-label { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--brand); margin-bottom: 0.5rem; }
+.section-title { font-family: var(--font-head); font-size: clamp(1.6rem, 3.5vw, 2.4rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 1rem; }
+.section-sub { font-size: 16px; color: var(--text2); max-width: 520px; font-weight: 300; }
+
+/* CALCULATOR */
+#calculator { background: var(--surface2); }
+.calc-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 2.5rem; align-items: start; }
+.calc-panel { background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); padding: 1.5rem; box-shadow: var(--shadow); }
+.mode-toggle { display: flex; background: var(--surface2); border-radius: 10px; padding: 4px; gap: 4px; margin-bottom: 1.5rem; }
+.mode-btn { flex: 1; padding: 8px 6px; text-align: center; border-radius: 7px; font-size: 12px; font-weight: 500; cursor: pointer; border: none; background: transparent; color: var(--text2); transition: all 0.15s; font-family: var(--font-body); }
+.mode-btn.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+.step-track { display: flex; gap: 5px; margin-bottom: 1.25rem; }
+.step-pip { height: 4px; flex: 1; border-radius: 2px; background: var(--border); transition: all 0.3s; }
+.step-pip.done { background: var(--brand-light); }
+.step-pip.active { background: var(--brand); flex: 2; }
+.panel-label { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text3); margin-bottom: 0.875rem; }
+.back-link { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--text3); cursor: pointer; border: none; background: none; font-family: var(--font-body); padding: 0; margin-bottom: 1rem; transition: color 0.15s; }
+.back-link:hover { color: var(--brand); }
+.option-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+.opt-btn { padding: 10px 10px; border-radius: var(--radius-sm); border: 1.5px solid var(--border); cursor: pointer; font-size: 13px; text-align: left; background: var(--surface); color: var(--text); line-height: 1.35; transition: all 0.12s; font-family: var(--font-body); }
+.opt-btn:hover { border-color: var(--brand-light); background: var(--brand-pale); }
+.opt-btn.sel { border-color: var(--brand); background: var(--brand-pale); color: var(--brand); font-weight: 500; }
+.opt-btn .sub { font-size: 11px; color: var(--text3); margin-top: 3px; }
+.opt-btn.sel .sub { color: var(--brand); opacity: 0.7; }
+.drink-scroll { max-height: 280px; overflow-y: auto; }
+.drink-scroll::-webkit-scrollbar { width: 4px; }
+.drink-scroll::-webkit-scrollbar-track { background: var(--surface2); }
+.drink-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+.drink-row { padding: 10px 12px; border-radius: var(--radius-sm); cursor: pointer; border: 1.5px solid transparent; margin-bottom: 4px; transition: all 0.12s; }
+.drink-row:hover { background: var(--surface2); border-color: var(--border); }
+.drink-row.sel { background: var(--brand-pale); border-color: var(--brand); }
+.drink-row-name { font-size: 13px; font-weight: 500; }
+.drink-row-meta { font-size: 12px; color: var(--text3); margin-top: 2px; }
+.search-inp { width: 100%; padding: 9px 12px 9px 34px; border-radius: var(--radius-sm); border: 1.5px solid var(--border); font-size: 14px; background: var(--surface2); color: var(--text); font-family: var(--font-body); margin-bottom: 0.875rem; outline: none; transition: border-color 0.15s; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7' stroke='%239a9a90' stroke-width='2'/%3E%3Cpath stroke='%239a9a90' stroke-width='2' stroke-linecap='round' d='m20 20-3.5-3.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: 10px center; }
+.search-inp:focus { border-color: var(--brand); background-color: var(--surface); }
+.filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1rem; }
+.filter-btn { padding: 5px 12px; border-radius: 100px; border: 1.5px solid var(--border); font-size: 12px; font-weight: 500; cursor: pointer; background: var(--surface); color: var(--text2); font-family: var(--font-body); transition: all 0.12s; }
+.filter-btn:hover { border-color: var(--brand-light); }
+.filter-btn.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+.empty-box { text-align: center; padding: 2.5rem 1rem; color: var(--text3); }
+.empty-icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
+.empty-box h3 { font-family: var(--font-head); font-size: 16px; font-weight: 700; color: var(--text2); margin-bottom: 4px; }
+.empty-box p { font-size: 13px; }
+
+/* RESULT PANEL */
+.result-name { font-family: var(--font-head); font-size: 20px; font-weight: 800; margin-bottom: 2px; letter-spacing: -0.01em; }
+.result-sub { font-size: 13px; color: var(--text2); margin-bottom: 1.25rem; }
+.cal-display { text-align: center; margin-bottom: 1rem; }
+.cal-num { font-family: var(--font-head); font-size: 54px; font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
+.cal-label { font-size: 12px; color: var(--text3); margin-top: 4px; }
+.cal-bar { height: 8px; background: var(--surface2); border-radius: 4px; overflow: hidden; margin: 0.75rem 0 1.25rem; }
+.cal-fill { height: 100%; border-radius: 4px; transition: width 0.5s cubic-bezier(.4,0,.2,1); }
+.nutrient-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 1rem; }
+.nut-card { background: var(--surface2); border-radius: var(--radius-sm); padding: 10px 8px; text-align: center; }
+.nut-val { font-family: var(--font-head); font-size: 18px; font-weight: 700; }
+.nut-lbl { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 1rem; }
+.hbadge { font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 100px; }
+.hb-good { background: #e6f7ee; color: #1a6b4a; }
+.hb-warn { background: #fdf5e0; color: #9a6b00; }
+.hb-danger { background: #fdecea; color: #a02020; }
+.hb-info { background: #e8f0fc; color: #1a4a8a; }
+.divider { height: 1px; background: var(--border); margin: 1rem 0; }
+.alts-label { font-size: 12px; font-weight: 600; color: var(--text2); margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.06em; }
+.alt-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); cursor: pointer; transition: background 0.1s; }
+.alt-row:last-child { border-bottom: none; }
+.alt-row:hover .alt-name-t { color: var(--brand); }
+.alt-row:hover { background: var(--brand-pale); border-radius: var(--radius-sm); padding-left: 8px; transition: all 0.15s; }
+.alt-name-t { font-size: 13px; font-weight: 500; transition: color 0.15s; }
+.alt-meta { font-size: 11px; color: var(--text3); margin-top: 1px; }
+.alt-save { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 100px; background: #e6f7ee; color: #1a6b4a; }
+
+/* COMPARE */
+.cmp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+.cmp-side { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 1rem; }
+.cmp-side-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text3); margin-bottom: 0.75rem; }
+.cmp-result { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 1.25rem; }
+.cmp-header-row { display: grid; grid-template-columns: 120px 1fr 1fr; gap: 8px; padding: 8px 12px; font-size: 12px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; }
+.cmp-data-row { display: grid; grid-template-columns: 120px 1fr 1fr; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--border); font-size: 14px; }
+.cmp-winner { color: var(--brand); font-weight: 700; }
+.cmp-legend { font-size: 12px; color: var(--text3); margin-top: 0.75rem; }
+.cmp-legend span { color: var(--brand); font-weight: 600; }
+
+/* HOW IT WORKS */
+#how { background: var(--surface); }
+.steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-top: 2.5rem; }
+.step-card { background: var(--surface2); border-radius: var(--radius); padding: 1.5rem; position: relative; }
+.step-num { font-family: var(--font-head); font-size: 3rem; font-weight: 800; color: var(--brand); opacity: 0.12; line-height: 1; margin-bottom: 0.5rem; }
+.step-card h3 { font-family: var(--font-head); font-size: 16px; font-weight: 700; margin-bottom: 0.4rem; }
+.step-card p { font-size: 14px; color: var(--text2); font-weight: 300; }
+
+/* INSIGHTS */
+#insights { background: var(--surface2); }
+.insights-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem; margin-top: 2rem; }
+.insight-card { background: var(--surface); border-radius: var(--radius); padding: 1.5rem; border: 1px solid var(--border); box-shadow: var(--shadow); }
+.insight-icon { font-size: 1.75rem; margin-bottom: 0.75rem; }
+.insight-card h3 { font-family: var(--font-head); font-size: 15px; font-weight: 700; margin-bottom: 0.4rem; }
+.insight-card p { font-size: 13px; color: var(--text2); font-weight: 300; line-height: 1.6; }
+.insight-highlight { font-family: var(--font-head); font-size: 1.5rem; font-weight: 800; color: var(--brand); display: block; margin-bottom: 4px; }
+
+/* FAQ */
+#faq { background: var(--surface); }
+.faq-list { max-width: 720px; margin-top: 2rem; }
+.faq-item { border-bottom: 1px solid var(--border); }
+.faq-q { width: 100%; text-align: left; background: none; border: none; padding: 1.1rem 0; font-family: var(--font-body); font-size: 15px; font-weight: 500; color: var(--text); cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 1rem; transition: color 0.15s; }
+.faq-q:hover { color: var(--brand); }
+.faq-icon { width: 22px; height: 22px; border-radius: 50%; background: var(--surface2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 14px; color: var(--text2); transition: all 0.2s; }
+.faq-item.open .faq-icon { background: var(--brand); color: #fff; transform: rotate(45deg); }
+.faq-a { font-size: 14px; color: var(--text2); font-weight: 300; padding-bottom: 1.1rem; line-height: 1.7; display: none; }
+.faq-item.open .faq-a { display: block; }
+
+/* DISCLAIMER */
+.disclaimer { background: var(--surface2); border-top: 1px solid var(--border); padding: 2rem 1.5rem; text-align: center; }
+.disclaimer p { font-size: 12px; color: var(--text3); max-width: 720px; margin: 0 auto; line-height: 1.7; }
+.disclaimer strong { color: var(--text2); }
+
+/* FOOTER */
+footer { background: var(--text); color: rgba(255,255,255,0.6); padding: 2.5rem 1.5rem; text-align: center; }
+.footer-logo { font-family: var(--font-head); font-size: 18px; font-weight: 800; color: #fff; margin-bottom: 0.5rem; }
+.footer-links { display: flex; justify-content: center; gap: 2rem; margin: 1rem 0; flex-wrap: wrap; }
+.footer-links a { color: rgba(255,255,255,0.5); font-size: 13px; text-decoration: none; transition: color 0.15s; }
+.footer-links a:hover { color: #fff; }
+footer p { font-size: 12px; }
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .calc-wrap { grid-template-columns: 1fr; }
+  .cmp-grid { grid-template-columns: 1fr; }
+  .nav-links, .nav-cta { display: none; }
+  .nav-mobile-btn { display: block; }
+  .hero { padding: 3.5rem 1.25rem 3rem; }
+  .hero-stats { gap: 1.5rem; }
+  .cmp-header-row, .cmp-data-row { grid-template-columns: 90px 1fr 1fr; font-size: 13px; }
+}
+@media (max-width: 480px) {
+  .option-grid { grid-template-columns: 1fr 1fr; }
+  .nutrient-grid { grid-template-columns: repeat(2, 1fr); }
+  .steps-grid { grid-template-columns: 1fr; }
+  .cmp-header-row, .cmp-data-row { grid-template-columns: 80px 1fr 1fr; font-size: 12px; padding: 8px; }
+}
+
+@keyframes fadeSlideUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+.fade-in { animation: fadeSlideUp 0.3s ease forwards; }
+</style>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-badge">Free · No account needed · 500+ variations</div>
+  <h1>Dutch Bros <em>Nutrition</em><br>Calculator</h1>
+  <p>Instantly find calories, sugar, caffeine and more for every drink on the Dutch Bros menu — all 500+ variations in one place.</p>
+  <a href="#calculator" class="hero-scroll">Try the calculator <span class="arrow-down">↓</span></a>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="hero-stat-num">500+</div><div class="hero-stat-label">Menu variations</div></div>
+    <div class="hero-stat"><div class="hero-stat-num">13</div><div class="hero-stat-label">Categories</div></div>
+    <div class="hero-stat"><div class="hero-stat-num">7</div><div class="hero-stat-label">Nutrients tracked</div></div>
+  </div>
+</section>
+
+<!-- CALCULATOR -->
+<section class="section" id="calculator">
+  <div class="section-inner">
+    <div class="section-label">Interactive tool</div>
+    <div class="section-title">Build your drink</div>
+    <div class="section-sub">Step-by-step selection with instant nutrition results and smart recommendations.</div>
+
+    <div class="mode-toggle" style="max-width:520px;margin-top:1.5rem">
+      <button class="mode-btn active" onclick="setMode('build')" id="mb-build">🔨 Build my drink</button>
+      <button class="mode-btn" onclick="setMode('explore')" id="mb-explore">🔍 Explore menu</button>
+      <button class="mode-btn" onclick="setMode('compare')" id="mb-compare">⚖️ Compare drinks</button>
+    </div>
+
+    <!-- BUILD VIEW -->
+    <div id="view-build">
+      <div class="calc-wrap">
+        <div class="calc-panel" id="sel-panel">
+          <div class="step-track" id="step-track"></div>
+          <div id="step-content"></div>
+        </div>
+        <div class="calc-panel" id="res-panel" style="min-height:360px">
+          <div class="empty-box" id="empty-box">
+            <div class="empty-icon">☕</div>
+            <h3>Pick your drink</h3>
+            <p>Select a category on the left to see nutrition info here.</p>
+          </div>
+          <div id="res-content" style="display:none"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXPLORE VIEW -->
+    <div id="view-explore" style="display:none">
+      <div class="calc-wrap">
+        <div class="calc-panel">
+          <div class="panel-label">Filter &amp; search</div>
+          <div class="filter-row" id="exp-filters">
+            <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
+            <button class="filter-btn" onclick="setFilter('low-cal',this)">Low calorie</button>
+            <button class="filter-btn" onclick="setFilter('low-sugar',this)">Low sugar</button>
+            <button class="filter-btn" onclick="setFilter('high-protein',this)">High protein</button>
+            <button class="filter-btn" onclick="setFilter('low-caffeine',this)">Low caffeine</button>
+            <button class="filter-btn" onclick="setFilter('dairy-free',this)">Dairy free</button>
+            <button class="filter-btn" onclick="setFilter('zero-cal',this)">Zero calorie</button>
+          </div>
+          <input class="search-inp" type="search" placeholder="Search drinks..." id="exp-search" oninput="renderExplore()">
+          <div class="drink-scroll" id="exp-list"></div>
+        </div>
+        <div class="calc-panel" id="exp-result" style="min-height:360px">
+          <div class="empty-box">
+            <div class="empty-icon">🔍</div>
+            <h3>Search the menu</h3>
+            <p>Use filters or search to find a drink, then click to see its nutrition info.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMPARE VIEW -->
+    <div id="view-compare" style="display:none">
+      <div class="cmp-grid">
+        <div class="cmp-side">
+          <div class="cmp-side-label">Drink A</div>
+          <input class="search-inp" type="search" placeholder="Search drinks..." id="cmp-a-inp" oninput="renderCmpList('a')">
+          <div class="drink-scroll" id="cmp-a-list" style="max-height:220px"></div>
+        </div>
+        <div class="cmp-side">
+          <div class="cmp-side-label">Drink B</div>
+          <input class="search-inp" type="search" placeholder="Search drinks..." id="cmp-b-inp" oninput="renderCmpList('b')">
+          <div class="drink-scroll" id="cmp-b-list" style="max-height:220px"></div>
+        </div>
+      </div>
+      <div class="cmp-result" id="cmp-result">
+        <div class="empty-box" style="padding:1.5rem">
+          <div class="empty-icon">⚖️</div>
+          <h3>Select two drinks to compare</h3>
+          <p>Search above and click a drink in each column.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT THIS TOOL -->
+<section class="section" id="about" style="background: var(--surface);">
+  <div class="section-inner" style="max-width: 760px;">
+    <div class="section-label">About this tool</div>
+    <h2 class="section-title">What is the Dutch Bros Nutrition Calculator?</h2>
+    <p style="font-size:16px; color: var(--text2); line-height:1.8; margin-bottom: 1.25rem;">
+      You're standing at the drive-thru window — or maybe you're planning ahead — and you want to know exactly what's in your drink before you order it. Not a rough estimate. Not an outdated PDF buried on some forum. The actual calories, sugar grams, caffeine milligrams, and macros for your specific drink, in your specific size, in the style you actually want.
+    </p>
+    <p style="font-size:16px; color: var(--text2); line-height:1.8; margin-bottom: 1.25rem;">
+      That's what this tool does. The Dutch Bros Nutrition Calculator covers all 500+ menu variations across 13 categories — from Dutch Faves like the Golden Eagle and Annihilator, to Protein Coffee, Cold Brew, Rebels, Chai, Smoothies, and more. Every size. Every style. All in one place, with zero guesswork.
+    </p>
+    <p style="font-size:16px; color: var(--text2); line-height:1.8;">
+      Whether you're tracking calories for weight loss, watching your sugar intake for a health condition, monitoring caffeine because you've had one too many jittery afternoons, or simply curious what's actually in that blended Caramelizer — this calculator gives you a straight answer in seconds.
+    </p>
+  </div>
+</section>
+
+<!-- NUTRITION GUIDE -->
+<section class="section" id="nutrition-guide">
+  <div class="section-inner" style="max-width: 760px;">
+    <div class="section-label">Nutrition guide</div>
+    <h2 class="section-title">Understanding Dutch Bros Nutrition — The Full Picture</h2>
+    <p style="font-size:16px; color: var(--text2); line-height:1.8; margin-bottom: 1.5rem;">
+      Dutch Bros has one of the most varied menus of any drive-thru coffee chain in the US. That variety is great for choice, but it makes nutrition surprisingly hard to navigate. A blended Golden Eagle Large clocks in at 930 calories and 136 grams of sugar. The same drink ordered as a hot medium? 620 calories and 41 grams of sugar. Same name. Vastly different numbers. Size and preparation style matter more at Dutch Bros than most people realize.
+    </p>
+
+    <h3 style="font-family: var(--font-head); font-size: 1.3rem; font-weight: 700; margin-bottom: 0.75rem; margin-top: 2rem; letter-spacing: -0.01em;">Calories: where the range is huge</h3>
+    <p style="font-size:16px; color: var(--text2); line-height:1.8; margin-bottom: 1.25rem;">
+      Dutch Bros drinks range from literally 0 calories — Zero Sugar Strawberry Rebel, plain cold brew — to close to 1,000 calories in a large blended drink. The biggest calorie drivers are the blended styles. Freezes and blended Faves use rich, ice cream-style bases that push totals well above what most people expect from a coffee order. If you're calorie-conscious, the single most effective move you can make is switching from blended to iced, or from iced to hot. That swap alone can cut 300–500 calories from the same flavor.
+    </p>
+
+    <h3 style="font-family: var(--font-head); font-size: 1.3rem; font-weight: 700; margin-bottom: 0.75rem; margin-top: 2rem; letter-spacing: -0.01em;">Sugar: the number that surprises people most</h3>
+    <p style="font-size:16px; color: var(--text2); line-height:1.8; margin-bottom: 1.25rem;">
+      The American Heart Association recommends no more than 25 grams of added sugar per day for women and 36 grams for men. A large blended Peach Smoothie at Dutch Bros has 196 grams of sugar — nearly eight times that daily limit in a single drink. That's an extreme example, but it illustrates why checking sugar content before you order isn't just for people on strict diets. Drinks like the Annihilator, Kicker, and most of the chai lineup are also significantly higher in sugar than their names might suggest.
+    </p>
+    <p style="font-size:16px; color: var(--text2); line-height:1.8; margin-bottom: 1.25rem;">
+      On the other end, Dutch Bros has a solid lineup of low-sugar and zero-sugar options. The Zero Sugar Rebel line, plain Americanos, Cold Brew, and several of the Zero Sugar teas all have 0 grams of sugar. These aren't compromise drinks either — the Zero Sugar Rebels in particular have a huge following among people who want the Dutch Bros experience without the sugar load.
+    </p>
+
+    <h3 style="font-family: var(--font-head); font-size: 1.3rem; font-weight: 700; margin-bottom: 0.75rem; margin-top: 2rem; letter-spacing: -0.01em;">Caffeine: how Dutch Bros compares</h3>
+    <p style="font-size:16px; color: var(--text2); line-height:1.8; margin-bottom: 1.25rem;">
+      The FDA's recommended daily caffeine limit for healthy adults is 400 milligrams. A few Dutch Bros drinks exceed that on their own. The 9-1-1 Blended Large has 440mg of caffeine, and the Double Torture Blended Large has 415mg. For context, a standard 8oz cup of drip coffee has around 95mg. Dutch Bros espresso-based drinks use a concentrated double shot per serving, which means caffeine adds up quickly — especially in large and blended formats.
+    </p>
+    <p style="font-size:16px; color: var(--text2); line-height:1.8; margin-bottom: 1.25rem;">
+      If you're caffeine-sensitive or just trying to keep your intake in check, the Dutch Cocoa category, all Shakes, Smoothies, Sparkling Sodas, and Lemonades are completely caffeine-free. Chai drinks do contain caffeine from the tea base, but at a much lower level than espresso-based drinks.
+    </p>
+
+    <h3 style="font-family: var(--font-head); font-size: 1.3rem; font-weight: 700; margin-bottom: 0.75rem; margin-top: 2rem; letter-spacing: -0.01em;">Protein: surprisingly high numbers</h3>
+    <p style="font-size:16px; color: var(--text2); line-height:1.8; margin-bottom: 1.25rem;">
+      Most people don't think of a coffee shop when they think of protein. Dutch Bros is a genuine exception. The Protein Latte Hot Large has 43 grams of protein and 360 calories — better protein-to-calorie ratio than a lot of dedicated protein bars. The Salted Caramel Protein Mocha and Vanilla Protein Latte sit in the same range (22–40g protein depending on size). If you're someone who trains in the morning and wants your caffeine and macros sorted in one stop, these are worth knowing about.
+    </p>
+    <h3 style="font-family: var(--font-head); font-size: 1.3rem; font-weight: 700; margin-bottom: 0.75rem; margin-top: 2rem; letter-spacing: -0.01em;">Dairy-free: more options than you'd think</h3>
+    <p style="font-size:16px; color: var(--text2); line-height:1.8;">
+      If you avoid dairy, the Dutch Bros menu is better than you might expect from a coffee chain. Everything in the Rebel Energy, Tea, Lemonade, Sparkling Soda, and Smoothie categories is dairy-free by default — no substitutions needed. Cold Brew, Nitro Cold Brew, and plain Americanos are also clean. That's well over 100 individual variations with zero dairy allergen. The Oat Milk Latte is worth mentioning separately — it's one of the more satisfying milk-substitute espresso drinks you'll find at a drive-thru.
+    </p>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section" id="how">
+  <div class="section-inner">
+    <div class="section-label">Simple steps</div>
+    <div class="section-title">How it works</div>
+    <div class="section-sub">Three modes, one goal: get the exact numbers for your exact drink in the least amount of clicks.</div>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">01</div>
+        <h3>Build your drink</h3>
+        <p>Pick a category, select your drink, then choose style and size. The calculator filters to only show valid combinations — no dead ends.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">02</div>
+        <h3>Explore the menu</h3>
+        <p>Use smart filters — Low calorie, Low sugar, High protein, Dairy free, Zero calorie — to browse the full menu by what matters to you.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">03</div>
+        <h3>Compare two drinks</h3>
+        <p>Search any two drinks and see all seven nutrients side by side. Green highlights the better value per nutrient so you can decide fast.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">04</div>
+        <h3>Read your results</h3>
+        <p>Calories, sugar, caffeine, protein, fat, carbs, sodium — plus health badges and lower-calorie alternatives from the same category.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INSIGHTS -->
+<section class="section" id="insights">
+  <div class="section-inner">
+    <div class="section-label">Data-driven</div>
+    <div class="section-title">Nutrition insights</div>
+    <div class="section-sub">Key facts from the official Dutch Bros nutritional guide to help you order smarter.</div>
+    <div class="insights-grid">
+      <div class="insight-card">
+        <div class="insight-icon">⚡</div>
+        <h3>Highest caffeine drink</h3>
+        <span class="insight-highlight">440 mg</span>
+        <p>The 9-1-1 Blended Large packs 440mg of caffeine — exceeding the FDA's daily recommendation of 400mg in a single cup.</p>
+      </div>
+      <div class="insight-card">
+        <div class="insight-icon">🍃</div>
+        <h3>Lowest calorie option</h3>
+        <span class="insight-highlight">0–10 cal</span>
+        <p>Zero Sugar Strawberry Soda and Zero Sugar teas have zero calories. The plain Americano has just 10 calories in any size.</p>
+      </div>
+      <div class="insight-card">
+        <div class="insight-icon">💪</div>
+        <h3>Highest protein drink</h3>
+        <span class="insight-highlight">43 g protein</span>
+        <p>The Protein Latte Hot Large delivers 43g of protein — more than most protein bars — at just 360 calories.</p>
+      </div>
+      <div class="insight-card">
+        <div class="insight-icon">🍬</div>
+        <h3>Sugar watch</h3>
+        <span class="insight-highlight">196 g sugar</span>
+        <p>A Large Peach Smoothie contains 196g of sugar. The American Heart Association recommends ≤25g per day for women.</p>
+      </div>
+      <div class="insight-card">
+        <div class="insight-icon">🥛</div>
+        <h3>Dairy-free choices</h3>
+        <span class="insight-highlight">100+ items</span>
+        <p>Over 100 menu variations are completely dairy-free, including all Rebel Energys, Teas, Lemonades, Sodas, and Smoothies.</p>
+      </div>
+      <div class="insight-card">
+        <div class="insight-icon">📉</div>
+        <h3>Smart swaps</h3>
+        <span class="insight-highlight">Save 300+ cal</span>
+        <p>Ordering a small iced version instead of a large blended can save you 300–500+ calories for the same flavor experience.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SMART ORDERING TIPS -->
+<section class="section" id="ordering-tips" style="background: var(--surface);">
+  <div class="section-inner" style="max-width: 760px;">
+    <div class="section-label">Smart ordering</div>
+    <h2 class="section-title">How to Order Smart at Dutch Bros</h2>
+    <p style="font-size:16px; color: var(--text2); line-height:1.8; margin-bottom: 1.5rem;">
+      You don't have to give up your favorite drinks to stay on track nutritionally. Most of the big calorie and sugar numbers at Dutch Bros come from a handful of specific choices — and small adjustments can make a meaningful difference without sacrificing the flavors you actually want.
+    </p>
+
+    <h3 style="font-family: var(--font-head); font-size: 1.3rem; font-weight: 700; margin-bottom: 0.75rem; margin-top: 1.5rem; letter-spacing: -0.01em;">The biggest win: style over size</h3>
+    <p style="font-size:16px; color: var(--text2); line-height:1.8; margin-bottom: 1.25rem;">
+      Most people focus on drink size when they're trying to cut calories. But switching from blended to iced — even keeping the large — almost always saves more calories than downsizing. A blended Caramelizer Large has 890 calories. The same Caramelizer ordered as an iced large? 490 calories. That's 400 fewer calories in the exact same flavor, in the exact same size. The preparation style matters more than the size.
+    </p>
+
+    <h3 style="font-family: var(--font-head); font-size: 1.3rem; font-weight: 700; margin-bottom: 0.75rem; margin-top: 1.5rem; letter-spacing: -0.01em;">Low-calorie drinks that actually taste good</h3>
+    <p style="font-size:16px; color: var(--text2); line-height:1.8; margin-bottom: 1.25rem;">
+      The honest truth is that some "healthy" coffee orders taste like a punishment. These don't. Cold Brew with no sweetener is smooth and rich, with around 20 calories for a large — and 301mg of caffeine, so it more than earns its place. A plain Americano is 10–20 calories depending on size. The Zero Sugar Strawberry Rebel is 10–15 calories and genuinely tastes like a flavored energy drink, not a diet compromise. If you want something with more character but still relatively light, a small iced Double Torture is only 190 calories.
+    </p>
+
+    <h3 style="font-family: var(--font-head); font-size: 1.3rem; font-weight: 700; margin-bottom: 0.75rem; margin-top: 1.5rem; letter-spacing: -0.01em;">High-sugar drinks to watch</h3>
+    <p style="font-size:16px; color: var(--text2); line-height:1.8; margin-bottom: 1.25rem;">
+      A few drinks at Dutch Bros carry sugar levels that can genuinely catch people off guard — especially the blended versions of popular Faves and the entire Smoothie line. If you're monitoring blood sugar, managing diabetes, or following a low-sugar eating plan, it's worth running any unfamiliar drink through the calculator before you order. The difference between a hot and a blended version of the same drink can be more than 90 grams of sugar.
+    </p>
+
+    <h3 style="font-family: var(--font-head); font-size: 1.3rem; font-weight: 700; margin-bottom: 0.75rem; margin-top: 1.5rem; letter-spacing: -0.01em;">The 20-second swap test</h3>
+    <p style="font-size:16px; color: var(--text2); line-height:1.8;">
+      Before you commit to any unfamiliar order, try this: build it in the calculator, then open the Compare tab and put your usual drink next to it. Twenty seconds. You'll see the full nutrient breakdown side by side, with green highlighting the better number in each row. Sometimes the new drink wins on every metric. Sometimes you find out the "healthier-sounding" option has twice the sugar of your usual. Either way, you're making the decision with the actual numbers in front of you — not a guess.
+    </p>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="section" id="faq">
+  <div class="section-inner">
+    <div class="section-label">Common questions</div>
+    <div class="section-title">Frequently Asked Questions</div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">What Dutch Bros drink has the least calories? <span class="faq-icon">+</span></button>
+        <div class="faq-a">The Americano (plain) has just 10–20 calories depending on size. The Zero Sugar Strawberry Rebel, Zero Sugar Strawberry Soda, and Zero Sugar teas have 0 calories. If you want something flavored, a small Iced Double Torture is only 190 calories.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">Which Dutch Bros drink has the most caffeine? <span class="faq-icon">+</span></button>
+        <div class="faq-a">The 9-1-1 Blended Large tops the list with 440mg of caffeine — above the FDA's recommended 400mg daily limit. The Double Torture Blended Large has 415mg. Cold Brew Large has 301mg, and Nitro Cold Brew Medium has 295mg. Note: Caffeine values are approximate.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">Does Dutch Bros have dairy-free options? <span class="faq-icon">+</span></button>
+        <div class="faq-a">Yes — the Americano, Oat Milk Latte, Cold Brew, all Rebel Energy drinks, Sparkling Sodas, Lemonades, Teas, and Smoothies are all dairy-free. Use the "Dairy free" filter in our calculator to see all options at a glance.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">How much sugar is in a Dutch Bros Golden Eagle? <span class="faq-icon">+</span></button>
+        <div class="faq-a">A large hot Golden Eagle has 43g of sugar; the iced large has 39g. The blended large version jumps to 136g of sugar — one of the highest on the menu. Downsizing to a small iced Golden Eagle brings it down to 33g.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">What is the healthiest drink at Dutch Bros? <span class="faq-icon">+</span></button>
+        <div class="faq-a">Depends entirely on what you're optimizing for. Lowest calories? Plain Americano at 10–20 cal. Lowest sugar? Zero Sugar Rebel or Zero Sugar Tea — literally 0g. Most protein per calorie? The Protein Latte Hot Large packs 43g of protein at 360 calories, which is hard to beat anywhere. Just want energy without the sugar crash? Cold Brew Iced Large has 20 calories, 0g sugar, and 301mg of caffeine. The "healthiest" answer changes based on your actual goals — which is exactly why the filters in the calculator exist.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">Is the nutrition data accurate? <span class="faq-icon">+</span></button>
+        <div class="faq-a">The data comes directly from the official Dutch Bros Coffee Nutritional Guide — we didn't estimate or source it from third-party sites. This is the most current nutrition data Dutch Bros has published, and we keep it up to date as new information becomes available. For everyday ordering decisions, this is as accurate as anything you'll find. For anything medically sensitive, verify directly with Dutch Bros.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">How do I find the lowest sugar Dutch Bros drink? <span class="faq-icon">+</span></button>
+        <div class="faq-a">Use the "Explore menu" tab and click the "Low sugar" filter. This shows all drinks with 10g or less of sugar. Top picks include the plain Americano (0g), Cold Brew (0g), Zero Sugar Strawberry Rebel (0g), Zero Sugar Strawberry Soda (0g), and Nitro Cold Brew (0g).</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">Does Dutch Bros have a protein coffee option? <span class="faq-icon">+</span></button>
+        <div class="faq-a">Yes, and it's a proper lineup — not just one token option. The Protein Coffee category has four drinks: Vanilla Protein Latte, Protein Latte, Salted Caramel Protein Latte, and Salted Caramel Protein Mocha. Protein ranges from 22g (small) to 43g (large hot Protein Latte). All available hot or iced in small, medium, and large. The Protein Latte in particular has a better protein-to-calorie ratio than most protein bars you'd buy at a supplement store.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">What Dutch Bros drinks are caffeine-free? <span class="faq-icon">+</span></button>
+        <div class="faq-a">Dutch Cocoa drinks (including Not So Hot, Caramel Cocoa, Vanilla Cocoa, etc.), all Shakes, Smoothies, Sparkling Sodas, and Lemonades contain zero caffeine. Poppin' Boba Berry Lemonade is also caffeine-free.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">How many calories are in a Dutch Bros Rebel? <span class="faq-icon">+</span></button>
+        <div class="faq-a">It depends on the flavor and size. A plain Blended Rebel Large is 400 cal; Medium is 300 cal; Small is 200 cal. Flavored Rebels range from 190 cal (small iced) to 660 cal (Shark Attack Blended Large). Zero Sugar Strawberry Rebel has only 10–15 calories.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT THE CALCULATOR -->
+<section class="section" id="about-calculator" style="background: var(--surface2);">
+  <div class="section-inner" style="max-width: 760px;">
+    <div class="section-label">Data &amp; transparency</div>
+    <h2 class="section-title">Where This Data Comes From</h2>
+    <p style="font-size:16px; color: var(--text2); line-height:1.8; margin-bottom: 1.25rem;">
+      Every number you see in this calculator is pulled directly from the official Dutch Bros Coffee Nutritional Guide — the same PDF Dutch Bros publishes for customers. Nothing is estimated, averaged from third-party sites, or reverse-engineered. If Dutch Bros has a published figure for it, it's in here. If they don't, it isn't.
+    </p>
+    <p style="font-size:16px; color: var(--text2); line-height:1.8; margin-bottom: 1.25rem;">
+      The data covers every category, every named drink, every size, and every preparation style (hot, iced, blended, and kids where applicable) — seven nutrients per variation: calories, sugar, total fat, carbohydrates, protein, caffeine, and sodium. It's the most complete interactive version of that data we're aware of, and the whole point of building it was to replace the experience of scrolling through a 40-page PDF on a phone.
+    </p>
+    <p style="font-size:16px; color: var(--text2); line-height:1.8;">
+      One honest note: this tool reflects the most current nutrition data Dutch Bros has officially published — updated through 2026. We keep it current as Dutch Bros releases new information. For anything medically critical — allergies, diabetes management, specific dietary restrictions — always confirm with Dutch Bros directly or with a registered dietitian. This tool is for informed decision-making, not clinical nutrition planning.
+    </p>
+  </div>
+</section>
+
+<!-- DISCLAIMER -->
+<div class="disclaimer">
+  <p><strong>Disclaimer:</strong> Nutrition information is sourced from the official Dutch Bros Coffee Nutritional Guide and reflects the most current data available as of 2026. Values are based on standard recipes and rounded per FDA regulations. Actual values may vary by location, preparation, or ingredient changes. This tool is not affiliated with or endorsed by Dutch Bros Coffee. If you have dietary restrictions or health concerns, consult a registered dietitian or your healthcare provider. Caffeine values are approximate — the FDA recommends no more than 400mg per day for healthy adults. Visit <a href="https://dutchbrosnutritioncalculator.netlify.app/" style="color:var(--brand)">dutchbrosnutritioncalculator.netlify.app</a> for the most current version of this tool.</p>
+</div>
+
+<script>
+
+// ─── COMPLETE DATA (All items from Dutch Bros Nutritional Guide PDF) ───
+const DB = [
+  // ── DUTCH FAVES ──
+  {cat:"Dutch Faves",name:"9-1-1",style:"Hot",size:"Large",cal:630,fat:37,sugar:58,carbs:62,protein:14,caffeine:288,sodium:240,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"9-1-1",style:"Hot",size:"Medium",cal:490,fat:25,sugar:54,carbs:58,protein:10,caffeine:288,sodium:160,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"9-1-1",style:"Hot",size:"Small",cal:350,fat:13,sugar:50,carbs:54,protein:6,caffeine:288,sodium:80,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"9-1-1",style:"Iced",size:"Large",cal:490,fat:25,sugar:54,carbs:58,protein:10,caffeine:288,sodium:160,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"9-1-1",style:"Iced",size:"Medium",cal:350,fat:13,sugar:50,carbs:54,protein:6,caffeine:288,sodium:80,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"9-1-1",style:"Iced",size:"Small",cal:280,fat:7,sugar:48,carbs:52,protein:4,caffeine:288,sodium:40,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Annihilator",style:"Hot",size:"Large",cal:640,fat:46,sugar:36,carbs:40,protein:17,caffeine:192,sodium:300,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Annihilator",style:"Hot",size:"Medium",cal:560,fat:39,sugar:34,carbs:36,protein:14,caffeine:96,sodium:260,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Annihilator",style:"Hot",size:"Small",cal:420,fat:27,sugar:30,carbs:32,protein:10,caffeine:96,sodium:180,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Annihilator",style:"Iced",size:"Large",cal:500,fat:34,sugar:32,carbs:36,protein:12,caffeine:192,sodium:220,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Annihilator",style:"Iced",size:"Medium",cal:420,fat:27,sugar:30,carbs:32,protein:10,caffeine:96,sodium:180,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Annihilator",style:"Iced",size:"Small",cal:280,fat:15,sugar:26,carbs:28,protein:6,caffeine:96,sodium:100,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Caramelizer",style:"Hot",size:"Large",cal:610,fat:21,sugar:80,carbs:92,protein:18,caffeine:190,sodium:500,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Caramelizer",style:"Hot",size:"Medium",cal:540,fat:18,sugar:72,carbs:82,protein:15,caffeine:95,sodium:440,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Caramelizer",style:"Hot",size:"Small",cal:420,fat:14,sugar:57,carbs:65,protein:11,caffeine:95,sodium:320,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Caramelizer",style:"Iced",size:"Large",cal:490,fat:16,sugar:65,carbs:75,protein:14,caffeine:190,sodium:380,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Caramelizer",style:"Iced",size:"Medium",cal:420,fat:14,sugar:57,carbs:65,protein:11,caffeine:95,sodium:320,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Caramelizer",style:"Iced",size:"Small",cal:300,fat:9,sugar:41,carbs:49,protein:6,caffeine:95,sodium:210,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Caramelizer",style:"Blended",size:"Large",cal:890,fat:28,sugar:122,carbs:133,protein:26,caffeine:245,sodium:460,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Caramelizer",style:"Blended",size:"Medium",cal:700,fat:22,sugar:96,carbs:106,protein:19,caffeine:175,sodium:370,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Caramelizer",style:"Blended",size:"Small",cal:510,fat:16,sugar:71,carbs:79,protein:13,caffeine:110,sodium:270,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Cocomo",style:"Hot",size:"Large",cal:560,fat:17,sugar:81,carbs:88,protein:18,caffeine:190,sodium:430,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Cocomo",style:"Hot",size:"Medium",cal:490,fat:15,sugar:73,carbs:78,protein:15,caffeine:95,sodium:370,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Cocomo",style:"Hot",size:"Small",cal:370,fat:10,sugar:58,carbs:61,protein:11,caffeine:95,sodium:260,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Cocomo",style:"Iced",size:"Large",cal:440,fat:13,sugar:66,carbs:71,protein:14,caffeine:190,sodium:320,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Cocomo",style:"Iced",size:"Medium",cal:370,fat:10,sugar:58,carbs:61,protein:11,caffeine:95,sodium:260,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Cocomo",style:"Iced",size:"Small",cal:250,fat:6,sugar:42,carbs:45,protein:6,caffeine:95,sodium:140,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Cocomo",style:"Blended",size:"Large",cal:840,fat:24,sugar:123,carbs:129,protein:26,caffeine:245,sodium:400,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Cocomo",style:"Blended",size:"Medium",cal:650,fat:18,sugar:97,carbs:102,protein:19,caffeine:175,sodium:300,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Cocomo",style:"Blended",size:"Small",cal:460,fat:12,sugar:72,carbs:75,protein:13,caffeine:110,sodium:210,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Double Torture",style:"Hot",size:"Large",cal:500,fat:15,sugar:71,carbs:78,protein:17,caffeine:290,sodium:370,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Double Torture",style:"Hot",size:"Medium",cal:430,fat:13,sugar:63,carbs:68,protein:14,caffeine:190,sodium:320,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Double Torture",style:"Hot",size:"Small",cal:310,fat:8,sugar:47,carbs:52,protein:9,caffeine:190,sodium:200,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Double Torture",style:"Iced",size:"Large",cal:380,fat:11,sugar:55,carbs:62,protein:12,caffeine:290,sodium:260,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Double Torture",style:"Iced",size:"Medium",cal:310,fat:8,sugar:47,carbs:52,protein:9,caffeine:190,sodium:200,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Double Torture",style:"Iced",size:"Small",cal:190,fat:3.5,sugar:32,carbs:35,protein:5,caffeine:190,sodium:85,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Double Torture",style:"Blended",size:"Large",cal:830,fat:23,sugar:125,carbs:134,protein:23,caffeine:415,sodium:360,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Double Torture",style:"Blended",size:"Medium",cal:630,fat:17,sugar:97,carbs:104,protein:17,caffeine:320,sodium:270,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Double Torture",style:"Blended",size:"Small",cal:430,fat:11,sugar:69,carbs:74,protein:11,caffeine:225,sodium:180,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Golden Eagle",style:"Hot",size:"Large",cal:700,fat:49,sugar:43,carbs:50,protein:17,caffeine:192,sodium:360,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Golden Eagle",style:"Hot",size:"Medium",cal:620,fat:42,sugar:41,carbs:47,protein:14,caffeine:96,sodium:320,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Golden Eagle",style:"Hot",size:"Small",cal:480,fat:30,sugar:37,carbs:43,protein:10,caffeine:96,sodium:230,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Golden Eagle",style:"Iced",size:"Large",cal:560,fat:36,sugar:39,carbs:46,protein:12,caffeine:192,sodium:280,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Golden Eagle",style:"Iced",size:"Medium",cal:480,fat:30,sugar:37,carbs:43,protein:10,caffeine:96,sodium:230,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Golden Eagle",style:"Iced",size:"Small",cal:340,fat:18,sugar:33,carbs:39,protein:6,caffeine:96,sodium:150,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Golden Eagle",style:"Blended",size:"Large",cal:930,fat:26,sugar:136,carbs:148,protein:23,caffeine:370,sodium:400,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Golden Eagle",style:"Blended",size:"Medium",cal:730,fat:20,sugar:108,carbs:118,protein:17,caffeine:275,sodium:310,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Golden Eagle",style:"Blended",size:"Small",cal:530,fat:14,sugar:80,carbs:88,protein:11,caffeine:180,sodium:220,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Kicker",style:"Hot",size:"Large",cal:710,fat:50,sugar:43,carbs:46,protein:17,caffeine:192,sodium:300,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Kicker",style:"Hot",size:"Medium",cal:610,fat:43,sugar:40,carbs:41,protein:14,caffeine:96,sodium:260,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Kicker",style:"Hot",size:"Small",cal:450,fat:30,sugar:34,carbs:35,protein:10,caffeine:96,sodium:180,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Kicker",style:"Iced",size:"Large",cal:500,fat:34,sugar:34,carbs:37,protein:12,caffeine:192,sodium:220,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Kicker",style:"Iced",size:"Medium",cal:420,fat:27,sugar:32,carbs:33,protein:10,caffeine:96,sodium:180,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Kicker",style:"Iced",size:"Small",cal:280,fat:15,sugar:28,carbs:29,protein:6,caffeine:96,sodium:100,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Kicker",style:"Blended",size:"Large",cal:820,fat:24,sugar:121,carbs:128,protein:25,caffeine:260,sodium:360,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Kicker",style:"Blended",size:"Medium",cal:630,fat:17,sugar:96,carbs:101,protein:19,caffeine:195,sodium:270,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Kicker",style:"Blended",size:"Small",cal:440,fat:11,sugar:70,carbs:74,protein:12,caffeine:125,sodium:170,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"9-1-1",style:"Blended",size:"Large",cal:820,fat:22,sugar:124,carbs:133,protein:22,caffeine:440,sodium:330,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"9-1-1",style:"Blended",size:"Medium",cal:620,fat:16,sugar:96,carbs:103,protein:16,caffeine:345,sodium:240,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"9-1-1",style:"Blended",size:"Small",cal:420,fat:10,sugar:68,carbs:73,protein:10,caffeine:250,sodium:150,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Annihilator",style:"Blended",size:"Large",cal:820,fat:24,sugar:119,carbs:127,protein:25,caffeine:260,sodium:360,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Annihilator",style:"Blended",size:"Medium",cal:630,fat:17,sugar:94,carbs:100,protein:19,caffeine:195,sodium:270,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Annihilator",style:"Blended",size:"Small",cal:440,fat:11,sugar:68,carbs:73,protein:12,caffeine:125,sodium:170,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Picture Perfect Freeze",style:"Blended",size:"Large",cal:960,fat:27,sugar:141,carbs:154,protein:25,caffeine:380,sodium:410,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Picture Perfect Freeze",style:"Blended",size:"Medium",cal:760,fat:21,sugar:113,carbs:124,protein:19,caffeine:285,sodium:320,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Picture Perfect Freeze",style:"Blended",size:"Small",cal:560,fat:15,sugar:85,carbs:94,protein:13,caffeine:190,sodium:230,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Picture Perfect Freeze w/ Whip",style:"Blended",size:"Large",cal:970,fat:28,sugar:141,carbs:155,protein:25,caffeine:380,sodium:410,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Picture Perfect Freeze w/ Whip",style:"Blended",size:"Medium",cal:770,fat:22,sugar:113,carbs:124,protein:19,caffeine:285,sodium:320,allergy:"Milk"},
+  {cat:"Dutch Faves",name:"Picture Perfect Freeze w/ Whip",style:"Blended",size:"Small",cal:570,fat:16,sugar:85,carbs:94,protein:13,caffeine:190,sodium:230,allergy:"Milk"},
+
+  // ── COFFEE CLASSICS ──
+  {cat:"Coffee Classics",name:"Americano",style:"Hot",size:"Large",cal:20,fat:0,sugar:0,carbs:3,protein:1,caffeine:192,sodium:20,allergy:""},
+  {cat:"Coffee Classics",name:"Americano",style:"Hot",size:"Medium",cal:10,fat:0,sugar:0,carbs:2,protein:1,caffeine:96,sodium:15,allergy:""},
+  {cat:"Coffee Classics",name:"Americano",style:"Hot",size:"Small",cal:10,fat:0,sugar:0,carbs:2,protein:1,caffeine:96,sodium:10,allergy:""},
+  {cat:"Coffee Classics",name:"Americano",style:"Iced",size:"Large",cal:20,fat:0,sugar:0,carbs:3,protein:1,caffeine:192,sodium:15,allergy:""},
+  {cat:"Coffee Classics",name:"Americano",style:"Iced",size:"Medium",cal:10,fat:0,sugar:0,carbs:2,protein:1,caffeine:96,sodium:10,allergy:""},
+  {cat:"Coffee Classics",name:"Americano",style:"Iced",size:"Small",cal:10,fat:0,sugar:0,carbs:2,protein:1,caffeine:96,sodium:5,allergy:""},
+  {cat:"Coffee Classics",name:"Americano w/ Cream",style:"Hot",size:"Large",cal:80,fat:0,sugar:2,carbs:4,protein:3,caffeine:192,sodium:60,allergy:"Milk"},
+  {cat:"Coffee Classics",name:"Americano w/ Cream",style:"Hot",size:"Medium",cal:80,fat:0,sugar:2,carbs:4,protein:3,caffeine:96,sodium:55,allergy:"Milk"},
+  {cat:"Coffee Classics",name:"Americano w/ Cream",style:"Hot",size:"Small",cal:80,fat:0,sugar:2,carbs:4,protein:3,caffeine:96,sodium:50,allergy:"Milk"},
+  {cat:"Coffee Classics",name:"Americano w/ Cream",style:"Iced",size:"Large",cal:80,fat:0,sugar:2,carbs:4,protein:3,caffeine:192,sodium:55,allergy:"Milk"},
+  {cat:"Coffee Classics",name:"Americano w/ Cream",style:"Iced",size:"Medium",cal:80,fat:0,sugar:2,carbs:4,protein:3,caffeine:96,sodium:50,allergy:"Milk"},
+  {cat:"Coffee Classics",name:"Americano w/ Cream",style:"Iced",size:"Small",cal:80,fat:0,sugar:2,carbs:4,protein:3,caffeine:96,sodium:45,allergy:"Milk"},
+  {cat:"Coffee Classics",name:"Latte",style:"Hot",size:"Large",cal:300,fat:0,sugar:28,carbs:33,protein:21,caffeine:190,sodium:300,allergy:"Milk"},
+  {cat:"Coffee Classics",name:"Latte",style:"Hot",size:"Medium",cal:260,fat:0,sugar:25,carbs:28,protein:18,caffeine:95,sodium:260,allergy:"Milk"},
+  {cat:"Coffee Classics",name:"Latte",style:"Hot",size:"Small",cal:190,fat:0,sugar:18,carbs:20,protein:13,caffeine:95,sodium:190,allergy:"Milk"},
+  {cat:"Coffee Classics",name:"Latte",style:"Iced",size:"Large",cal:230,fat:0,sugar:21,carbs:26,protein:16,caffeine:190,sodium:230,allergy:"Milk"},
+  {cat:"Coffee Classics",name:"Latte",style:"Iced",size:"Medium",cal:190,fat:0,sugar:18,carbs:20,protein:13,caffeine:95,sodium:190,allergy:"Milk"},
+  {cat:"Coffee Classics",name:"Latte",style:"Iced",size:"Small",cal:120,fat:0,sugar:11,carbs:13,protein:8,caffeine:95,sodium:115,allergy:"Milk"},
+  {cat:"Coffee Classics",name:"Oat Milk Latte",style:"Hot",size:"Large",cal:380,fat:0,sugar:6,carbs:48,protein:9,caffeine:190,sodium:320,allergy:""},
+  {cat:"Coffee Classics",name:"Oat Milk Latte",style:"Hot",size:"Medium",cal:320,fat:0,sugar:5,carbs:41,protein:8,caffeine:95,sodium:280,allergy:""},
+  {cat:"Coffee Classics",name:"Oat Milk Latte",style:"Hot",size:"Small",cal:230,fat:0,sugar:4,carbs:30,protein:6,caffeine:95,sodium:200,allergy:""},
+  {cat:"Coffee Classics",name:"Oat Milk Latte",style:"Iced",size:"Large",cal:290,fat:0,sugar:5,carbs:37,protein:7,caffeine:190,sodium:240,allergy:""},
+  {cat:"Coffee Classics",name:"Oat Milk Latte",style:"Iced",size:"Medium",cal:230,fat:0,sugar:4,carbs:30,protein:6,caffeine:95,sodium:200,allergy:""},
+  {cat:"Coffee Classics",name:"Oat Milk Latte",style:"Iced",size:"Small",cal:140,fat:0,sugar:2,carbs:19,protein:4,caffeine:95,sodium:120,allergy:""},
+  {cat:"Coffee Classics",name:"Mocha",style:"Hot",size:"Large",cal:500,fat:0,sugar:62,carbs:69,protein:19,caffeine:190,sodium:460,allergy:"Milk"},
+  {cat:"Coffee Classics",name:"Mocha",style:"Hot",size:"Medium",cal:430,fat:0,sugar:54,carbs:59,protein:16,caffeine:95,sodium:400,allergy:"Milk"},
+  {cat:"Coffee Classics",name:"Mocha",style:"Hot",size:"Small",cal:310,fat:0,sugar:39,carbs:43,protein:12,caffeine:95,sodium:290,allergy:"Milk"},
+  {cat:"Coffee Classics",name:"Mocha",style:"Iced",size:"Large",cal:380,fat:0,sugar:47,carbs:53,protein:15,caffeine:190,sodium:340,allergy:"Milk"},
+  {cat:"Coffee Classics",name:"Mocha",style:"Iced",size:"Medium",cal:310,fat:0,sugar:39,carbs:43,protein:12,caffeine:95,sodium:290,allergy:"Milk"},
+  {cat:"Coffee Classics",name:"Mocha",style:"Iced",size:"Small",cal:190,fat:0,sugar:23,carbs:26,protein:7,caffeine:95,sodium:170,allergy:"Milk"},
+  {cat:"Coffee Classics",name:"Cold Brew",style:"Iced",size:"Large",cal:20,fat:0,sugar:0,carbs:4,protein:1,caffeine:301,sodium:70,allergy:""},
+  {cat:"Coffee Classics",name:"Cold Brew",style:"Iced",size:"Medium",cal:15,fat:0,sugar:0,carbs:3,protein:1,caffeine:226,sodium:50,allergy:""},
+  {cat:"Coffee Classics",name:"Cold Brew",style:"Iced",size:"Small",cal:10,fat:0,sugar:0,carbs:2,protein:1,caffeine:151,sodium:35,allergy:""},
+  {cat:"Coffee Classics",name:"Cold Brew w/ Cream",style:"Iced",size:"Large",cal:90,fat:0,sugar:2,carbs:6,protein:3,caffeine:301,sodium:100,allergy:"Milk"},
+  {cat:"Coffee Classics",name:"Cold Brew w/ Cream",style:"Iced",size:"Medium",cal:80,fat:0,sugar:2,carbs:5,protein:3,caffeine:226,sodium:85,allergy:"Milk"},
+  {cat:"Coffee Classics",name:"Cold Brew w/ Cream",style:"Iced",size:"Small",cal:80,fat:0,sugar:2,carbs:4,protein:3,caffeine:151,sodium:65,allergy:"Milk"},
+  {cat:"Coffee Classics",name:"Cold Brew w/ Soft Top",style:"Iced",size:"Large",cal:120,fat:0,sugar:5,carbs:10,protein:2,caffeine:264,sodium:90,allergy:"Milk, Soy"},
+  {cat:"Coffee Classics",name:"Cold Brew w/ Soft Top",style:"Iced",size:"Medium",cal:110,fat:0,sugar:5,carbs:9,protein:1,caffeine:188,sodium:75,allergy:"Milk, Soy"},
+  {cat:"Coffee Classics",name:"Cold Brew w/ Soft Top",style:"Iced",size:"Small",cal:110,fat:0,sugar:5,carbs:8,protein:1,caffeine:113,sodium:55,allergy:"Milk, Soy"},
+  {cat:"Coffee Classics",name:"Nitro Cold Brew",style:"Iced",size:"Medium",cal:20,fat:0,sugar:0,carbs:3,protein:1,caffeine:295,sodium:160,allergy:""},
+
+  // ── REBEL ENERGY ──
+  {cat:"Rebel Energy",name:"Plain Blended Rebel",style:"Blended",size:"Large",cal:400,fat:0,sugar:102,carbs:104,protein:3,caffeine:160,sodium:170,allergy:""},
+  {cat:"Rebel Energy",name:"Plain Blended Rebel",style:"Blended",size:"Medium",cal:300,fat:0,sugar:76,carbs:78,protein:2,caffeine:120,sodium:130,allergy:""},
+  {cat:"Rebel Energy",name:"Plain Blended Rebel",style:"Blended",size:"Small",cal:200,fat:0,sugar:51,carbs:52,protein:1,caffeine:80,sodium:85,allergy:""},
+  {cat:"Rebel Energy",name:"Aftershock Rebel",style:"Blended",size:"Large",cal:570,fat:0,sugar:142,carbs:145,protein:2,caffeine:130,sodium:140,allergy:""},
+  {cat:"Rebel Energy",name:"Aftershock Rebel",style:"Blended",size:"Medium",cal:410,fat:0,sugar:103,carbs:105,protein:2,caffeine:100,sodium:110,allergy:""},
+  {cat:"Rebel Energy",name:"Aftershock Rebel",style:"Blended",size:"Small",cal:260,fat:0,sugar:64,carbs:66,protein:1,caffeine:70,sodium:75,allergy:""},
+  {cat:"Rebel Energy",name:"Aftershock Rebel",style:"Iced",size:"Large",cal:370,fat:0,sugar:89,carbs:92,protein:2,caffeine:151,sodium:160,allergy:""},
+  {cat:"Rebel Energy",name:"Aftershock Rebel",style:"Iced",size:"Medium",cal:240,fat:0,sugar:57,carbs:59,protein:1,caffeine:114,sodium:120,allergy:""},
+  {cat:"Rebel Energy",name:"Aftershock Rebel",style:"Iced",size:"Small",cal:190,fat:0,sugar:46,carbs:47,protein:1,caffeine:76,sodium:85,allergy:""},
+  {cat:"Rebel Energy",name:"Double Rainbro Rebel",style:"Blended",size:"Large",cal:570,fat:0,sugar:140,carbs:144,protein:2,caffeine:120,sodium:130,allergy:""},
+  {cat:"Rebel Energy",name:"Double Rainbro Rebel",style:"Blended",size:"Medium",cal:430,fat:0,sugar:106,carbs:109,protein:2,caffeine:100,sodium:110,allergy:""},
+  {cat:"Rebel Energy",name:"Double Rainbro Rebel",style:"Blended",size:"Small",cal:260,fat:0,sugar:66,carbs:67,protein:1,caffeine:70,sodium:75,allergy:""},
+  {cat:"Rebel Energy",name:"Double Rainbro Rebel",style:"Iced",size:"Large",cal:380,fat:0,sugar:92,carbs:96,protein:2,caffeine:151,sodium:160,allergy:""},
+  {cat:"Rebel Energy",name:"Double Rainbro Rebel",style:"Iced",size:"Medium",cal:240,fat:0,sugar:58,carbs:61,protein:1,caffeine:114,sodium:120,allergy:""},
+  {cat:"Rebel Energy",name:"Double Rainbro Rebel",style:"Iced",size:"Small",cal:200,fat:0,sugar:47,carbs:49,protein:1,caffeine:76,sodium:85,allergy:""},
+  {cat:"Rebel Energy",name:"Electric Berry Rebel",style:"Blended",size:"Large",cal:580,fat:0,sugar:145,carbs:147,protein:2,caffeine:130,sodium:140,allergy:""},
+  {cat:"Rebel Energy",name:"Electric Berry Rebel",style:"Blended",size:"Medium",cal:420,fat:0,sugar:105,carbs:107,protein:2,caffeine:100,sodium:110,allergy:""},
+  {cat:"Rebel Energy",name:"Electric Berry Rebel",style:"Blended",size:"Small",cal:260,fat:0,sugar:65,carbs:66,protein:1,caffeine:70,sodium:75,allergy:""},
+  {cat:"Rebel Energy",name:"Electric Berry Rebel",style:"Iced",size:"Large",cal:380,fat:0,sugar:91,carbs:94,protein:2,caffeine:151,sodium:160,allergy:""},
+  {cat:"Rebel Energy",name:"Electric Berry Rebel",style:"Iced",size:"Medium",cal:240,fat:0,sugar:58,carbs:60,protein:1,caffeine:114,sodium:120,allergy:""},
+  {cat:"Rebel Energy",name:"Electric Berry Rebel",style:"Iced",size:"Small",cal:190,fat:0,sugar:47,carbs:48,protein:1,caffeine:76,sodium:85,allergy:""},
+  {cat:"Rebel Energy",name:"Peach Rebel",style:"Blended",size:"Large",cal:620,fat:0,sugar:151,carbs:156,protein:2,caffeine:130,sodium:140,allergy:""},
+  {cat:"Rebel Energy",name:"Peach Rebel",style:"Blended",size:"Medium",cal:450,fat:0,sugar:109,carbs:112,protein:2,caffeine:100,sodium:110,allergy:""},
+  {cat:"Rebel Energy",name:"Peach Rebel",style:"Blended",size:"Small",cal:270,fat:0,sugar:67,carbs:69,protein:1,caffeine:70,sodium:75,allergy:""},
+  {cat:"Rebel Energy",name:"Peach Rebel",style:"Iced",size:"Large",cal:410,fat:0,sugar:95,carbs:100,protein:2,caffeine:151,sodium:160,allergy:""},
+  {cat:"Rebel Energy",name:"Peach Rebel",style:"Iced",size:"Medium",cal:250,fat:0,sugar:60,carbs:63,protein:1,caffeine:114,sodium:120,allergy:""},
+  {cat:"Rebel Energy",name:"Peach Rebel",style:"Iced",size:"Small",cal:210,fat:0,sugar:49,carbs:51,protein:1,caffeine:76,sodium:85,allergy:""},
+  {cat:"Rebel Energy",name:"Shark Attack Rebel",style:"Blended",size:"Large",cal:660,fat:0,sugar:165,carbs:168,protein:2,caffeine:130,sodium:140,allergy:""},
+  {cat:"Rebel Energy",name:"Shark Attack Rebel",style:"Blended",size:"Medium",cal:500,fat:0,sugar:125,carbs:126,protein:2,caffeine:100,sodium:110,allergy:""},
+  {cat:"Rebel Energy",name:"Shark Attack Rebel",style:"Blended",size:"Small",cal:340,fat:0,sugar:84,carbs:85,protein:1,caffeine:70,sodium:75,allergy:""},
+  {cat:"Rebel Energy",name:"Shark Attack Rebel",style:"Iced",size:"Large",cal:460,fat:0,sugar:111,carbs:113,protein:2,caffeine:151,sodium:160,allergy:""},
+  {cat:"Rebel Energy",name:"Shark Attack Rebel",style:"Iced",size:"Medium",cal:320,fat:0,sugar:77,carbs:79,protein:1,caffeine:114,sodium:120,allergy:""},
+  {cat:"Rebel Energy",name:"Shark Attack Rebel",style:"Iced",size:"Small",cal:270,fat:0,sugar:66,carbs:67,protein:1,caffeine:76,sodium:85,allergy:""},
+  {cat:"Rebel Energy",name:"Strawberry Rebel",style:"Blended",size:"Large",cal:560,fat:0,sugar:139,carbs:144,protein:2,caffeine:130,sodium:140,allergy:""},
+  {cat:"Rebel Energy",name:"Strawberry Rebel",style:"Blended",size:"Medium",cal:410,fat:0,sugar:101,carbs:105,protein:2,caffeine:100,sodium:110,allergy:""},
+  {cat:"Rebel Energy",name:"Strawberry Rebel",style:"Blended",size:"Small",cal:250,fat:0,sugar:63,carbs:65,protein:1,caffeine:70,sodium:75,allergy:""},
+  {cat:"Rebel Energy",name:"Strawberry Rebel",style:"Iced",size:"Large",cal:370,fat:0,sugar:87,carbs:92,protein:2,caffeine:151,sodium:160,allergy:""},
+  {cat:"Rebel Energy",name:"Strawberry Rebel",style:"Iced",size:"Medium",cal:230,fat:0,sugar:56,carbs:59,protein:1,caffeine:114,sodium:120,allergy:""},
+  {cat:"Rebel Energy",name:"Strawberry Rebel",style:"Iced",size:"Small",cal:190,fat:0,sugar:45,carbs:47,protein:1,caffeine:76,sodium:85,allergy:""},
+  {cat:"Rebel Energy",name:"Watermelon Rebel",style:"Blended",size:"Large",cal:560,fat:0,sugar:142,carbs:144,protein:2,caffeine:130,sodium:140,allergy:""},
+  {cat:"Rebel Energy",name:"Watermelon Rebel",style:"Blended",size:"Medium",cal:410,fat:0,sugar:103,carbs:105,protein:2,caffeine:100,sodium:110,allergy:""},
+  {cat:"Rebel Energy",name:"Watermelon Rebel",style:"Blended",size:"Small",cal:250,fat:0,sugar:64,carbs:65,protein:1,caffeine:70,sodium:75,allergy:""},
+  {cat:"Rebel Energy",name:"Watermelon Rebel",style:"Iced",size:"Large",cal:370,fat:0,sugar:89,carbs:92,protein:2,caffeine:151,sodium:160,allergy:""},
+  {cat:"Rebel Energy",name:"Watermelon Rebel",style:"Iced",size:"Medium",cal:230,fat:0,sugar:57,carbs:59,protein:1,caffeine:114,sodium:120,allergy:""},
+  {cat:"Rebel Energy",name:"Watermelon Rebel",style:"Iced",size:"Small",cal:190,fat:0,sugar:46,carbs:47,protein:1,caffeine:80,sodium:85,allergy:""},
+  {cat:"Rebel Energy",name:"Zero Sugar Strawberry Rebel",style:"Blended",size:"Large",cal:10,fat:0,sugar:0,carbs:2,protein:1,caffeine:114,sodium:140,allergy:""},
+  {cat:"Rebel Energy",name:"Zero Sugar Strawberry Rebel",style:"Blended",size:"Medium",cal:10,fat:0,sugar:0,carbs:1,protein:1,caffeine:80,sodium:100,allergy:""},
+  {cat:"Rebel Energy",name:"Zero Sugar Strawberry Rebel",style:"Blended",size:"Small",cal:5,fat:0,sugar:0,carbs:1,protein:1,caffeine:57,sodium:70,allergy:""},
+  {cat:"Rebel Energy",name:"Zero Sugar Strawberry Rebel",style:"Iced",size:"Large",cal:15,fat:0,sugar:0,carbs:3,protein:2,caffeine:151,sodium:170,allergy:""},
+  {cat:"Rebel Energy",name:"Zero Sugar Strawberry Rebel",style:"Iced",size:"Medium",cal:10,fat:0,sugar:0,carbs:2,protein:1,caffeine:114,sodium:125,allergy:""},
+  {cat:"Rebel Energy",name:"Zero Sugar Strawberry Rebel",style:"Iced",size:"Small",cal:10,fat:0,sugar:0,carbs:1,protein:1,caffeine:80,sodium:90,allergy:""},
+
+  // ── POPPIN' BOBA ──
+  {cat:"Poppin' Boba",name:"Poppin' Boba Fire Lizard Rebel",style:"Blended",size:"Large",cal:630,fat:0,sugar:156,carbs:162,protein:2,caffeine:130,sodium:150,allergy:""},
+  {cat:"Poppin' Boba",name:"Poppin' Boba Fire Lizard Rebel",style:"Blended",size:"Medium",cal:470,fat:0,sugar:116,carbs:121,protein:2,caffeine:100,sodium:115,allergy:""},
+  {cat:"Poppin' Boba",name:"Poppin' Boba Fire Lizard Rebel",style:"Blended",size:"Small",cal:320,fat:0,sugar:77,carbs:81,protein:1,caffeine:70,sodium:80,allergy:""},
+  {cat:"Poppin' Boba",name:"Poppin' Boba Fire Lizard Rebel",style:"Iced",size:"Large",cal:430,fat:0,sugar:102,carbs:109,protein:2,caffeine:150,sodium:170,allergy:""},
+  {cat:"Poppin' Boba",name:"Poppin' Boba Fire Lizard Rebel",style:"Iced",size:"Medium",cal:300,fat:0,sugar:69,carbs:75,protein:1,caffeine:115,sodium:130,allergy:""},
+  {cat:"Poppin' Boba",name:"Poppin' Boba Fire Lizard Rebel",style:"Iced",size:"Small",cal:250,fat:0,sugar:58,carbs:63,protein:1,caffeine:80,sodium:90,allergy:""},
+  {cat:"Poppin' Boba",name:"Poppin' Boba Berry Lemonade",style:"Blended",size:"Large",cal:670,fat:0,sugar:154,carbs:162,protein:0,caffeine:0,sodium:60,allergy:""},
+  {cat:"Poppin' Boba",name:"Poppin' Boba Berry Lemonade",style:"Blended",size:"Medium",cal:530,fat:0,sugar:121,carbs:128,protein:0,caffeine:0,sodium:45,allergy:""},
+  {cat:"Poppin' Boba",name:"Poppin' Boba Berry Lemonade",style:"Blended",size:"Small",cal:390,fat:0,sugar:88,carbs:94,protein:0,caffeine:0,sodium:30,allergy:""},
+  {cat:"Poppin' Boba",name:"Poppin' Boba Berry Lemonade",style:"Iced",size:"Large",cal:350,fat:0,sugar:79,carbs:84,protein:0,caffeine:0,sodium:35,allergy:""},
+  {cat:"Poppin' Boba",name:"Poppin' Boba Berry Lemonade",style:"Iced",size:"Medium",cal:290,fat:0,sugar:66,carbs:71,protein:0,caffeine:0,sodium:30,allergy:""},
+  {cat:"Poppin' Boba",name:"Poppin' Boba Berry Lemonade",style:"Iced",size:"Small",cal:240,fat:0,sugar:53,carbs:57,protein:0,caffeine:0,sodium:20,allergy:""},
+
+  // ── DUTCH COCOA ──
+  {cat:"Dutch Cocoa",name:"Not So Hot",style:"Hot",size:"Kids",cal:330,fat:13,sugar:41,carbs:43,protein:11,caffeine:0,sodium:290,allergy:"Milk"},
+  {cat:"Dutch Cocoa",name:"Dutch Cocoa",style:"Hot",size:"Large",cal:670,fat:27,sugar:82,carbs:87,protein:22,caffeine:0,sodium:570,allergy:"Milk"},
+  {cat:"Dutch Cocoa",name:"Dutch Cocoa",style:"Hot",size:"Medium",cal:530,fat:22,sugar:66,carbs:70,protein:18,caffeine:0,sodium:460,allergy:"Milk"},
+  {cat:"Dutch Cocoa",name:"Dutch Cocoa",style:"Hot",size:"Small",cal:390,fat:16,sugar:49,carbs:52,protein:13,caffeine:0,sodium:340,allergy:"Milk"},
+  {cat:"Dutch Cocoa",name:"Caramel Cocoa",style:"Hot",size:"Large",cal:740,fat:27,sugar:97,carbs:107,protein:21,caffeine:0,sodium:610,allergy:"Milk"},
+  {cat:"Dutch Cocoa",name:"Caramel Cocoa",style:"Hot",size:"Medium",cal:620,fat:22,sugar:82,carbs:91,protein:17,caffeine:0,sodium:500,allergy:"Milk"},
+  {cat:"Dutch Cocoa",name:"Caramel Cocoa",style:"Hot",size:"Small",cal:500,fat:18,sugar:66,carbs:74,protein:12,caffeine:0,sodium:380,allergy:"Milk"},
+  {cat:"Dutch Cocoa",name:"Double Chocolate Cocoa",style:"Hot",size:"Large",cal:700,fat:25,sugar:97,carbs:105,protein:22,caffeine:0,sodium:560,allergy:"Milk"},
+  {cat:"Dutch Cocoa",name:"Double Chocolate Cocoa",style:"Hot",size:"Medium",cal:580,fat:20,sugar:82,carbs:89,protein:18,caffeine:0,sodium:450,allergy:"Milk"},
+  {cat:"Dutch Cocoa",name:"Double Chocolate Cocoa",style:"Hot",size:"Small",cal:460,fat:16,sugar:66,carbs:72,protein:13,caffeine:0,sodium:330,allergy:"Milk"},
+  {cat:"Dutch Cocoa",name:"Vanilla Cocoa",style:"Hot",size:"Large",cal:680,fat:24,sugar:95,carbs:100,protein:21,caffeine:0,sodium:550,allergy:"Milk"},
+  {cat:"Dutch Cocoa",name:"Vanilla Cocoa",style:"Hot",size:"Medium",cal:560,fat:19,sugar:80,carbs:84,protein:17,caffeine:0,sodium:430,allergy:"Milk"},
+  {cat:"Dutch Cocoa",name:"Vanilla Cocoa",style:"Hot",size:"Small",cal:440,fat:15,sugar:64,carbs:67,protein:12,caffeine:0,sodium:320,allergy:"Milk"},
+  {cat:"Dutch Cocoa",name:"White Chocolate Cocoa",style:"Hot",size:"Large",cal:710,fat:24,sugar:99,carbs:106,protein:23,caffeine:0,sodium:630,allergy:"Milk"},
+  {cat:"Dutch Cocoa",name:"White Chocolate Cocoa",style:"Hot",size:"Medium",cal:590,fat:20,sugar:83,carbs:89,protein:18,caffeine:0,sodium:510,allergy:"Milk"},
+  {cat:"Dutch Cocoa",name:"White Chocolate Cocoa",style:"Hot",size:"Small",cal:470,fat:15,sugar:68,carbs:73,protein:14,caffeine:0,sodium:400,allergy:"Milk"},
+
+  // ── CHAI ──
+  {cat:"Chai",name:"Chai",style:"Hot",size:"Large",cal:390,fat:6,sugar:68,carbs:70,protein:12,caffeine:215,sodium:190,allergy:"Milk"},
+  {cat:"Chai",name:"Chai",style:"Hot",size:"Medium",cal:310,fat:5,sugar:55,carbs:56,protein:10,caffeine:175,sodium:150,allergy:"Milk"},
+  {cat:"Chai",name:"Chai",style:"Hot",size:"Small",cal:230,fat:3.5,sugar:41,carbs:42,protein:7,caffeine:130,sodium:110,allergy:"Milk"},
+  {cat:"Chai",name:"Chai",style:"Iced",size:"Large",cal:310,fat:5,sugar:55,carbs:56,protein:10,caffeine:175,sodium:150,allergy:"Milk"},
+  {cat:"Chai",name:"Chai",style:"Iced",size:"Medium",cal:230,fat:3.5,sugar:41,carbs:42,protein:7,caffeine:130,sodium:110,allergy:"Milk"},
+  {cat:"Chai",name:"Chai",style:"Iced",size:"Small",cal:160,fat:2.5,sugar:27,carbs:28,protein:5,caffeine:85,sodium:75,allergy:"Milk"},
+  {cat:"Chai",name:"Golden Eagle Chai",style:"Hot",size:"Large",cal:730,fat:34,sugar:89,carbs:93,protein:10,caffeine:205,sodium:250,allergy:"Milk"},
+  {cat:"Chai",name:"Golden Eagle Chai",style:"Hot",size:"Medium",cal:610,fat:28,sugar:77,carbs:81,protein:8,caffeine:165,sodium:210,allergy:"Milk"},
+  {cat:"Chai",name:"Golden Eagle Chai",style:"Hot",size:"Small",cal:500,fat:22,sugar:65,carbs:69,protein:6,caffeine:120,sodium:170,allergy:"Milk"},
+  {cat:"Chai",name:"Golden Eagle Chai",style:"Iced",size:"Large",cal:650,fat:30,sugar:79,carbs:83,protein:8,caffeine:165,sodium:210,allergy:"Milk"},
+  {cat:"Chai",name:"Golden Eagle Chai",style:"Iced",size:"Medium",cal:520,fat:23,sugar:66,carbs:70,protein:6,caffeine:120,sodium:170,allergy:"Milk"},
+  {cat:"Chai",name:"Golden Eagle Chai",style:"Iced",size:"Small",cal:410,fat:17,sugar:54,carbs:58,protein:4,caffeine:75,sodium:125,allergy:"Milk"},
+  {cat:"Chai",name:"White Chocolate Chai",style:"Hot",size:"Large",cal:520,fat:9,sugar:91,carbs:95,protein:13,caffeine:205,sodium:260,allergy:"Milk"},
+  {cat:"Chai",name:"White Chocolate Chai",style:"Hot",size:"Medium",cal:440,fat:7,sugar:78,carbs:81,protein:11,caffeine:165,sodium:220,allergy:"Milk"},
+  {cat:"Chai",name:"White Chocolate Chai",style:"Hot",size:"Small",cal:360,fat:6,sugar:64,carbs:67,protein:8,caffeine:120,sodium:180,allergy:"Milk"},
+  {cat:"Chai",name:"White Chocolate Chai",style:"Iced",size:"Large",cal:480,fat:10,sugar:80,carbs:83,protein:11,caffeine:165,sodium:220,allergy:"Milk"},
+  {cat:"Chai",name:"White Chocolate Chai",style:"Iced",size:"Medium",cal:380,fat:8,sugar:65,carbs:68,protein:8,caffeine:120,sodium:180,allergy:"Milk"},
+  {cat:"Chai",name:"White Chocolate Chai",style:"Iced",size:"Small",cal:300,fat:6,sugar:52,carbs:54,protein:6,caffeine:75,sodium:150,allergy:"Milk"},
+  {cat:"Chai",name:"Vanilla Chai",style:"Hot",size:"Large",cal:490,fat:8,sugar:88,carbs:89,protein:12,caffeine:205,sodium:180,allergy:"Milk"},
+  {cat:"Chai",name:"Vanilla Chai",style:"Hot",size:"Medium",cal:410,fat:7,sugar:74,carbs:75,protein:9,caffeine:165,sodium:140,allergy:"Milk"},
+  {cat:"Chai",name:"Vanilla Chai",style:"Hot",size:"Small",cal:330,fat:6,sugar:61,carbs:61,protein:7,caffeine:120,sodium:105,allergy:"Milk"},
+  {cat:"Chai",name:"Vanilla Chai",style:"Iced",size:"Large",cal:450,fat:9,sugar:77,carbs:78,protein:9,caffeine:165,sodium:140,allergy:"Milk"},
+  {cat:"Chai",name:"Vanilla Chai",style:"Iced",size:"Medium",cal:350,fat:7,sugar:62,carbs:63,protein:7,caffeine:120,sodium:105,allergy:"Milk"},
+  {cat:"Chai",name:"Vanilla Chai",style:"Iced",size:"Small",cal:270,fat:6,sugar:48,carbs:49,protein:4,caffeine:75,sodium:65,allergy:"Milk"},
+
+  // ── FREEZE ──
+  {cat:"Freeze",name:"9-1-1 Freeze",style:"Blended",size:"Large",cal:820,fat:22,sugar:124,carbs:133,protein:22,caffeine:440,sodium:330,allergy:"Milk"},
+  {cat:"Freeze",name:"9-1-1 Freeze",style:"Blended",size:"Medium",cal:620,fat:16,sugar:96,carbs:103,protein:16,caffeine:345,sodium:240,allergy:"Milk"},
+  {cat:"Freeze",name:"9-1-1 Freeze",style:"Blended",size:"Small",cal:420,fat:10,sugar:68,carbs:73,protein:10,caffeine:250,sodium:150,allergy:"Milk"},
+  {cat:"Freeze",name:"Annihilator Freeze",style:"Blended",size:"Large",cal:820,fat:24,sugar:119,carbs:127,protein:25,caffeine:260,sodium:360,allergy:"Milk"},
+  {cat:"Freeze",name:"Annihilator Freeze",style:"Blended",size:"Medium",cal:630,fat:17,sugar:94,carbs:100,protein:19,caffeine:195,sodium:270,allergy:"Milk"},
+  {cat:"Freeze",name:"Annihilator Freeze",style:"Blended",size:"Small",cal:440,fat:11,sugar:68,carbs:73,protein:12,caffeine:125,sodium:170,allergy:"Milk"},
+  {cat:"Freeze",name:"Caramelizer Freeze",style:"Blended",size:"Large",cal:890,fat:28,sugar:122,carbs:133,protein:26,caffeine:245,sodium:460,allergy:"Milk"},
+  {cat:"Freeze",name:"Caramelizer Freeze",style:"Blended",size:"Medium",cal:700,fat:22,sugar:96,carbs:106,protein:19,caffeine:175,sodium:370,allergy:"Milk"},
+  {cat:"Freeze",name:"Caramelizer Freeze",style:"Blended",size:"Small",cal:510,fat:16,sugar:71,carbs:79,protein:13,caffeine:110,sodium:270,allergy:"Milk"},
+  {cat:"Freeze",name:"Cocomo Freeze",style:"Blended",size:"Large",cal:840,fat:24,sugar:123,carbs:129,protein:26,caffeine:245,sodium:400,allergy:"Milk"},
+  {cat:"Freeze",name:"Cocomo Freeze",style:"Blended",size:"Medium",cal:650,fat:18,sugar:97,carbs:102,protein:19,caffeine:175,sodium:300,allergy:"Milk"},
+  {cat:"Freeze",name:"Cocomo Freeze",style:"Blended",size:"Small",cal:460,fat:12,sugar:72,carbs:75,protein:13,caffeine:110,sodium:210,allergy:"Milk"},
+  {cat:"Freeze",name:"Double Torture Freeze",style:"Blended",size:"Large",cal:830,fat:23,sugar:125,carbs:134,protein:23,caffeine:415,sodium:360,allergy:"Milk"},
+  {cat:"Freeze",name:"Double Torture Freeze",style:"Blended",size:"Medium",cal:630,fat:17,sugar:97,carbs:104,protein:17,caffeine:320,sodium:270,allergy:"Milk"},
+  {cat:"Freeze",name:"Double Torture Freeze",style:"Blended",size:"Small",cal:430,fat:11,sugar:69,carbs:74,protein:11,caffeine:225,sodium:180,allergy:"Milk"},
+  {cat:"Freeze",name:"Golden Eagle Freeze",style:"Blended",size:"Large",cal:930,fat:26,sugar:136,carbs:148,protein:23,caffeine:370,sodium:400,allergy:"Milk"},
+  {cat:"Freeze",name:"Golden Eagle Freeze",style:"Blended",size:"Medium",cal:730,fat:20,sugar:108,carbs:118,protein:17,caffeine:275,sodium:310,allergy:"Milk"},
+  {cat:"Freeze",name:"Golden Eagle Freeze",style:"Blended",size:"Small",cal:530,fat:14,sugar:80,carbs:88,protein:11,caffeine:180,sodium:220,allergy:"Milk"},
+  {cat:"Freeze",name:"Kicker Freeze",style:"Blended",size:"Large",cal:820,fat:24,sugar:121,carbs:128,protein:25,caffeine:260,sodium:360,allergy:"Milk"},
+  {cat:"Freeze",name:"Kicker Freeze",style:"Blended",size:"Medium",cal:630,fat:17,sugar:96,carbs:101,protein:19,caffeine:195,sodium:270,allergy:"Milk"},
+  {cat:"Freeze",name:"Kicker Freeze",style:"Blended",size:"Small",cal:440,fat:11,sugar:70,carbs:74,protein:12,caffeine:125,sodium:170,allergy:"Milk"},
+  {cat:"Freeze",name:"Picture Perfect Freeze",style:"Blended",size:"Large",cal:960,fat:27,sugar:141,carbs:154,protein:25,caffeine:380,sodium:410,allergy:"Milk"},
+  {cat:"Freeze",name:"Picture Perfect Freeze",style:"Blended",size:"Medium",cal:760,fat:21,sugar:113,carbs:124,protein:19,caffeine:285,sodium:320,allergy:"Milk"},
+  {cat:"Freeze",name:"Picture Perfect Freeze",style:"Blended",size:"Small",cal:560,fat:15,sugar:85,carbs:94,protein:13,caffeine:190,sodium:230,allergy:"Milk"},
+  {cat:"Freeze",name:"Picture Perfect Freeze w/ Whip",style:"Blended",size:"Large",cal:970,fat:28,sugar:141,carbs:155,protein:25,caffeine:380,sodium:410,allergy:"Milk"},
+  {cat:"Freeze",name:"Picture Perfect Freeze w/ Whip",style:"Blended",size:"Medium",cal:770,fat:22,sugar:113,carbs:124,protein:19,caffeine:285,sodium:320,allergy:"Milk"},
+  {cat:"Freeze",name:"Picture Perfect Freeze w/ Whip",style:"Blended",size:"Small",cal:570,fat:16,sugar:85,carbs:94,protein:13,caffeine:190,sodium:230,allergy:"Milk"},
+
+  // ── SHAKES ──
+  {cat:"Shakes",name:"Cotton Candy Shake",style:"Blended",size:"Large",cal:950,fat:18,sugar:172,carbs:181,protein:18,caffeine:0,sodium:390,allergy:"Milk"},
+  {cat:"Shakes",name:"Cotton Candy Shake",style:"Blended",size:"Medium",cal:730,fat:15,sugar:130,carbs:137,protein:13,caffeine:0,sodium:300,allergy:"Milk"},
+  {cat:"Shakes",name:"Cotton Candy Shake",style:"Blended",size:"Small",cal:500,fat:11,sugar:88,carbs:92,protein:9,caffeine:0,sodium:200,allergy:"Milk"},
+  {cat:"Shakes",name:"Cotton Candy Shake",style:"Blended",size:"Kids",cal:320,fat:8,sugar:52,carbs:55,protein:6,caffeine:0,sodium:120,allergy:"Milk"},
+  {cat:"Shakes",name:"Ninja Shake",style:"Blended",size:"Large",cal:970,fat:19,sugar:173,carbs:182,protein:18,caffeine:0,sodium:390,allergy:"Milk"},
+  {cat:"Shakes",name:"Ninja Shake",style:"Blended",size:"Medium",cal:730,fat:15,sugar:130,carbs:137,protein:13,caffeine:0,sodium:300,allergy:"Milk"},
+  {cat:"Shakes",name:"Ninja Shake",style:"Blended",size:"Small",cal:500,fat:11,sugar:88,carbs:92,protein:9,caffeine:0,sodium:200,allergy:"Milk"},
+  {cat:"Shakes",name:"Ninja Shake",style:"Blended",size:"Kids",cal:300,fat:7,sugar:51,carbs:53,protein:6,caffeine:0,sodium:120,allergy:"Milk"},
+  {cat:"Shakes",name:"Chocolate Shake",style:"Blended",size:"Large",cal:970,fat:22,sugar:169,carbs:184,protein:19,caffeine:0,sodium:290,allergy:"Milk"},
+  {cat:"Shakes",name:"Chocolate Shake",style:"Blended",size:"Medium",cal:730,fat:17,sugar:127,carbs:138,protein:15,caffeine:0,sodium:220,allergy:"Milk"},
+  {cat:"Shakes",name:"Chocolate Shake",style:"Blended",size:"Small",cal:500,fat:12,sugar:86,carbs:93,protein:10,caffeine:0,sodium:150,allergy:"Milk"},
+  {cat:"Shakes",name:"Chocolate Shake",style:"Blended",size:"Kids",cal:320,fat:9,sugar:51,carbs:55,protein:6,caffeine:0,sodium:90,allergy:"Milk"},
+
+  // ── SPARKLING SODA ──
+  {cat:"Sparkling Soda",name:"Electric Berry Soda",style:"Iced",size:"Large",cal:340,fat:0,sugar:83,carbs:83,protein:0,caffeine:0,sodium:0,allergy:""},
+  {cat:"Sparkling Soda",name:"Electric Berry Soda",style:"Iced",size:"Medium",cal:250,fat:0,sugar:62,carbs:62,protein:0,caffeine:0,sodium:0,allergy:""},
+  {cat:"Sparkling Soda",name:"Electric Berry Soda",style:"Iced",size:"Small",cal:170,fat:0,sugar:41,carbs:41,protein:0,caffeine:0,sodium:0,allergy:""},
+  {cat:"Sparkling Soda",name:"Electric Berry Soda",style:"Iced",size:"Kids",cal:80,fat:0,sugar:21,carbs:21,protein:0,caffeine:0,sodium:0,allergy:""},
+  {cat:"Sparkling Soda",name:"Tropical Soda",style:"Iced",size:"Large",cal:340,fat:0,sugar:85,carbs:87,protein:0,caffeine:0,sodium:0,allergy:""},
+  {cat:"Sparkling Soda",name:"Tropical Soda",style:"Iced",size:"Medium",cal:260,fat:0,sugar:64,carbs:65,protein:0,caffeine:0,sodium:0,allergy:""},
+  {cat:"Sparkling Soda",name:"Tropical Soda",style:"Iced",size:"Small",cal:170,fat:0,sugar:42,carbs:43,protein:0,caffeine:0,sodium:0,allergy:""},
+  {cat:"Sparkling Soda",name:"Tropical Soda",style:"Iced",size:"Kids",cal:80,fat:0,sugar:21,carbs:21,protein:0,caffeine:0,sodium:0,allergy:""},
+  {cat:"Sparkling Soda",name:"Double Rainbro Soda",style:"Iced",size:"Large",cal:350,fat:0,sugar:85,carbs:88,protein:0,caffeine:0,sodium:0,allergy:""},
+  {cat:"Sparkling Soda",name:"Double Rainbro Soda",style:"Iced",size:"Medium",cal:270,fat:0,sugar:64,carbs:66,protein:0,caffeine:0,sodium:0,allergy:""},
+  {cat:"Sparkling Soda",name:"Double Rainbro Soda",style:"Iced",size:"Small",cal:180,fat:0,sugar:42,carbs:44,protein:0,caffeine:0,sodium:0,allergy:""},
+  {cat:"Sparkling Soda",name:"Double Rainbro Soda",style:"Iced",size:"Kids",cal:90,fat:0,sugar:21,carbs:22,protein:0,caffeine:0,sodium:0,allergy:""},
+  {cat:"Sparkling Soda",name:"Palm Beach Soda",style:"Iced",size:"Large",cal:350,fat:0,sugar:83,carbs:85,protein:0,caffeine:0,sodium:0,allergy:""},
+  {cat:"Sparkling Soda",name:"Palm Beach Soda",style:"Iced",size:"Medium",cal:270,fat:0,sugar:62,carbs:64,protein:0,caffeine:0,sodium:0,allergy:""},
+  {cat:"Sparkling Soda",name:"Palm Beach Soda",style:"Iced",size:"Small",cal:180,fat:0,sugar:41,carbs:42,protein:0,caffeine:0,sodium:0,allergy:""},
+  {cat:"Sparkling Soda",name:"Palm Beach Soda",style:"Iced",size:"Kids",cal:90,fat:0,sugar:21,carbs:21,protein:0,caffeine:0,sodium:0,allergy:""},
+  {cat:"Sparkling Soda",name:"Passion Fruit Soda",style:"Iced",size:"Large",cal:320,fat:0,sugar:75,carbs:79,protein:0,caffeine:0,sodium:0,allergy:""},
+  {cat:"Sparkling Soda",name:"Passion Fruit Soda",style:"Iced",size:"Medium",cal:240,fat:0,sugar:56,carbs:59,protein:0,caffeine:0,sodium:0,allergy:""},
+  {cat:"Sparkling Soda",name:"Passion Fruit Soda",style:"Iced",size:"Small",cal:160,fat:0,sugar:37,carbs:39,protein:0,caffeine:0,sodium:0,allergy:""},
+  {cat:"Sparkling Soda",name:"Passion Fruit Soda",style:"Iced",size:"Kids",cal:80,fat:0,sugar:19,carbs:20,protein:0,caffeine:0,sodium:0,allergy:""},
+  {cat:"Sparkling Soda",name:"Peach Soda",style:"Iced",size:"Large",cal:390,fat:0,sugar:91,carbs:95,protein:0,caffeine:0,sodium:0,allergy:""},
+  {cat:"Sparkling Soda",name:"Peach Soda",style:"Iced",size:"Medium",cal:300,fat:0,sugar:68,carbs:71,protein:0,caffeine:0,sodium:0,allergy:""},
+  {cat:"Sparkling Soda",name:"Peach Soda",style:"Iced",size:"Small",cal:200,fat:0,sugar:45,carbs:47,protein:0,caffeine:0,sodium:0,allergy:""},
+  {cat:"Sparkling Soda",name:"Peach Soda",style:"Iced",size:"Kids",cal:100,fat:0,sugar:23,carbs:24,protein:0,caffeine:0,sodium:0,allergy:""},
+  {cat:"Sparkling Soda",name:"Strawberry Soda",style:"Iced",size:"Large",cal:320,fat:0,sugar:75,carbs:79,protein:0,caffeine:0,sodium:0,allergy:""},
+  {cat:"Sparkling Soda",name:"Strawberry Soda",style:"Iced",size:"Medium",cal:240,fat:0,sugar:56,carbs:59,protein:0,caffeine:0,sodium:0,allergy:""},
+  {cat:"Sparkling Soda",name:"Strawberry Soda",style:"Iced",size:"Small",cal:160,fat:0,sugar:37,carbs:39,protein:0,caffeine:0,sodium:0,allergy:""},
+  {cat:"Sparkling Soda",name:"Strawberry Soda",style:"Iced",size:"Kids",cal:80,fat:0,sugar:19,carbs:20,protein:0,caffeine:0,sodium:0,allergy:""},
+  {cat:"Sparkling Soda",name:"Zero Sugar Strawberry Soda",style:"Iced",size:"Large",cal:0,fat:0,sugar:0,carbs:0,protein:0,caffeine:0,sodium:20,allergy:""},
+  {cat:"Sparkling Soda",name:"Zero Sugar Strawberry Soda",style:"Iced",size:"Medium",cal:0,fat:0,sugar:0,carbs:0,protein:0,caffeine:0,sodium:15,allergy:""},
+  {cat:"Sparkling Soda",name:"Zero Sugar Strawberry Soda",style:"Iced",size:"Small",cal:0,fat:0,sugar:0,carbs:0,protein:0,caffeine:0,sodium:10,allergy:""},
+  {cat:"Sparkling Soda",name:"Zero Sugar Strawberry Soda",style:"Iced",size:"Kids",cal:0,fat:0,sugar:0,carbs:0,protein:0,caffeine:0,sodium:0,allergy:""},
+
+  // ── LEMONADE ──
+  {cat:"Lemonade",name:"Electric Berry Lemonade",style:"Iced",size:"Large",cal:290,fat:0,sugar:69,carbs:71,protein:0,caffeine:0,sodium:30,allergy:""},
+  {cat:"Lemonade",name:"Electric Berry Lemonade",style:"Iced",size:"Medium",cal:240,fat:0,sugar:56,carbs:57,protein:0,caffeine:0,sodium:20,allergy:""},
+  {cat:"Lemonade",name:"Electric Berry Lemonade",style:"Iced",size:"Small",cal:180,fat:0,sugar:43,carbs:44,protein:0,caffeine:0,sodium:15,allergy:""},
+  {cat:"Lemonade",name:"Electric Berry Lemonade",style:"Iced",size:"Kids",cal:140,fat:0,sugar:34,carbs:34,protein:0,caffeine:0,sodium:10,allergy:""},
+  {cat:"Lemonade",name:"Electric Berry Lemonade",style:"Blended",size:"Large",cal:610,fat:0,sugar:144,carbs:149,protein:0,caffeine:0,sodium:55,allergy:""},
+  {cat:"Lemonade",name:"Electric Berry Lemonade",style:"Blended",size:"Medium",cal:470,fat:0,sugar:111,carbs:115,protein:0,caffeine:0,sodium:40,allergy:""},
+  {cat:"Lemonade",name:"Electric Berry Lemonade",style:"Blended",size:"Small",cal:330,fat:0,sugar:78,carbs:81,protein:0,caffeine:0,sodium:25,allergy:""},
+  {cat:"Lemonade",name:"Electric Berry Lemonade",style:"Blended",size:"Kids",cal:230,fat:0,sugar:54,carbs:55,protein:0,caffeine:0,sodium:15,allergy:""},
+  {cat:"Lemonade",name:"Tropical Lemonade",style:"Iced",size:"Large",cal:290,fat:0,sugar:69,carbs:72,protein:0,caffeine:0,sodium:30,allergy:""},
+  {cat:"Lemonade",name:"Tropical Lemonade",style:"Iced",size:"Medium",cal:240,fat:0,sugar:57,carbs:58,protein:0,caffeine:0,sodium:20,allergy:""},
+  {cat:"Lemonade",name:"Tropical Lemonade",style:"Iced",size:"Small",cal:180,fat:0,sugar:44,carbs:45,protein:0,caffeine:0,sodium:15,allergy:""},
+  {cat:"Lemonade",name:"Tropical Lemonade",style:"Blended",size:"Large",cal:610,fat:0,sugar:145,carbs:150,protein:0,caffeine:0,sodium:55,allergy:""},
+  {cat:"Lemonade",name:"Tropical Lemonade",style:"Blended",size:"Medium",cal:470,fat:0,sugar:112,carbs:115,protein:0,caffeine:0,sodium:40,allergy:""},
+  {cat:"Lemonade",name:"Tropical Lemonade",style:"Blended",size:"Small",cal:330,fat:0,sugar:79,carbs:81,protein:0,caffeine:0,sodium:25,allergy:""},
+  {cat:"Lemonade",name:"Double Rainbro Lemonade",style:"Iced",size:"Large",cal:300,fat:0,sugar:69,carbs:72,protein:0,caffeine:0,sodium:30,allergy:""},
+  {cat:"Lemonade",name:"Double Rainbro Lemonade",style:"Iced",size:"Medium",cal:240,fat:0,sugar:57,carbs:59,protein:0,caffeine:0,sodium:20,allergy:""},
+  {cat:"Lemonade",name:"Double Rainbro Lemonade",style:"Iced",size:"Small",cal:180,fat:0,sugar:44,carbs:45,protein:0,caffeine:0,sodium:15,allergy:""},
+  {cat:"Lemonade",name:"Double Rainbro Lemonade",style:"Blended",size:"Large",cal:620,fat:0,sugar:145,carbs:150,protein:0,caffeine:0,sodium:55,allergy:""},
+  {cat:"Lemonade",name:"Double Rainbro Lemonade",style:"Blended",size:"Medium",cal:480,fat:0,sugar:112,carbs:116,protein:0,caffeine:0,sodium:40,allergy:""},
+  {cat:"Lemonade",name:"Double Rainbro Lemonade",style:"Blended",size:"Small",cal:340,fat:0,sugar:79,carbs:82,protein:0,caffeine:0,sodium:25,allergy:""},
+  {cat:"Lemonade",name:"Palm Beach Lemonade",style:"Iced",size:"Large",cal:300,fat:0,sugar:69,carbs:71,protein:0,caffeine:0,sodium:30,allergy:""},
+  {cat:"Lemonade",name:"Palm Beach Lemonade",style:"Iced",size:"Medium",cal:240,fat:0,sugar:56,carbs:58,protein:0,caffeine:0,sodium:20,allergy:""},
+  {cat:"Lemonade",name:"Palm Beach Lemonade",style:"Iced",size:"Small",cal:190,fat:0,sugar:43,carbs:45,protein:0,caffeine:0,sodium:15,allergy:""},
+  {cat:"Lemonade",name:"Palm Beach Lemonade",style:"Iced",size:"Kids",cal:140,fat:0,sugar:34,carbs:35,protein:0,caffeine:0,sodium:10,allergy:""},
+  {cat:"Lemonade",name:"Palm Beach Lemonade",style:"Blended",size:"Large",cal:620,fat:0,sugar:144,carbs:149,protein:0,caffeine:0,sodium:55,allergy:""},
+  {cat:"Lemonade",name:"Palm Beach Lemonade",style:"Blended",size:"Medium",cal:480,fat:0,sugar:111,carbs:115,protein:0,caffeine:0,sodium:40,allergy:""},
+  {cat:"Lemonade",name:"Palm Beach Lemonade",style:"Blended",size:"Small",cal:340,fat:0,sugar:78,carbs:81,protein:0,caffeine:0,sodium:25,allergy:""},
+  {cat:"Lemonade",name:"Palm Beach Lemonade",style:"Blended",size:"Kids",cal:230,fat:0,sugar:54,carbs:55,protein:0,caffeine:0,sodium:15,allergy:""},
+  {cat:"Lemonade",name:"Passion Fruit Lemonade",style:"Iced",size:"Large",cal:290,fat:0,sugar:67,carbs:70,protein:0,caffeine:0,sodium:30,allergy:""},
+  {cat:"Lemonade",name:"Passion Fruit Lemonade",style:"Iced",size:"Medium",cal:230,fat:0,sugar:54,carbs:56,protein:0,caffeine:0,sodium:20,allergy:""},
+  {cat:"Lemonade",name:"Passion Fruit Lemonade",style:"Iced",size:"Small",cal:180,fat:0,sugar:41,carbs:43,protein:0,caffeine:0,sodium:15,allergy:""},
+  {cat:"Lemonade",name:"Passion Fruit Lemonade",style:"Blended",size:"Large",cal:610,fat:0,sugar:142,carbs:148,protein:0,caffeine:0,sodium:55,allergy:""},
+  {cat:"Lemonade",name:"Passion Fruit Lemonade",style:"Blended",size:"Medium",cal:470,fat:0,sugar:109,carbs:114,protein:0,caffeine:0,sodium:40,allergy:""},
+  {cat:"Lemonade",name:"Passion Fruit Lemonade",style:"Blended",size:"Small",cal:330,fat:0,sugar:76,carbs:80,protein:0,caffeine:0,sodium:25,allergy:""},
+  {cat:"Lemonade",name:"Peach Lemonade",style:"Iced",size:"Large",cal:310,fat:0,sugar:71,carbs:74,protein:0,caffeine:0,sodium:30,allergy:""},
+  {cat:"Lemonade",name:"Peach Lemonade",style:"Iced",size:"Medium",cal:250,fat:0,sugar:58,carbs:60,protein:0,caffeine:0,sodium:20,allergy:""},
+  {cat:"Lemonade",name:"Peach Lemonade",style:"Iced",size:"Small",cal:200,fat:0,sugar:45,carbs:47,protein:0,caffeine:0,sodium:15,allergy:""},
+  {cat:"Lemonade",name:"Peach Lemonade",style:"Blended",size:"Large",cal:630,fat:0,sugar:146,carbs:152,protein:0,caffeine:0,sodium:55,allergy:""},
+  {cat:"Lemonade",name:"Peach Lemonade",style:"Blended",size:"Medium",cal:490,fat:0,sugar:113,carbs:118,protein:0,caffeine:0,sodium:40,allergy:""},
+  {cat:"Lemonade",name:"Peach Lemonade",style:"Blended",size:"Small",cal:350,fat:0,sugar:80,carbs:83,protein:0,caffeine:0,sodium:25,allergy:""},
+  {cat:"Lemonade",name:"Strawberry Lemonade",style:"Iced",size:"Large",cal:290,fat:0,sugar:67,carbs:70,protein:0,caffeine:0,sodium:30,allergy:""},
+  {cat:"Lemonade",name:"Strawberry Lemonade",style:"Iced",size:"Medium",cal:230,fat:0,sugar:54,carbs:56,protein:0,caffeine:0,sodium:20,allergy:""},
+  {cat:"Lemonade",name:"Strawberry Lemonade",style:"Iced",size:"Small",cal:180,fat:0,sugar:41,carbs:43,protein:0,caffeine:0,sodium:15,allergy:""},
+  {cat:"Lemonade",name:"Strawberry Lemonade",style:"Blended",size:"Large",cal:610,fat:0,sugar:142,carbs:148,protein:0,caffeine:0,sodium:55,allergy:""},
+  {cat:"Lemonade",name:"Strawberry Lemonade",style:"Blended",size:"Medium",cal:470,fat:0,sugar:109,carbs:114,protein:0,caffeine:0,sodium:40,allergy:""},
+  {cat:"Lemonade",name:"Strawberry Lemonade",style:"Blended",size:"Small",cal:330,fat:0,sugar:76,carbs:80,protein:0,caffeine:0,sodium:25,allergy:""},
+
+  // ── TEA ──
+  {cat:"Tea",name:"Double Rainbro Black Tea",style:"Iced",size:"Large",cal:270,fat:0,sugar:64,carbs:66,protein:0,caffeine:55,sodium:15,allergy:""},
+  {cat:"Tea",name:"Double Rainbro Black Tea",style:"Iced",size:"Medium",cal:180,fat:0,sugar:42,carbs:44,protein:0,caffeine:45,sodium:10,allergy:""},
+  {cat:"Tea",name:"Double Rainbro Black Tea",style:"Iced",size:"Small",cal:90,fat:0,sugar:21,carbs:22,protein:0,caffeine:30,sodium:10,allergy:""},
+  {cat:"Tea",name:"Double Rainbro Black Tea",style:"Hot",size:"Large",cal:90,fat:0,sugar:21,carbs:22,protein:0,caffeine:100,sodium:20,allergy:""},
+  {cat:"Tea",name:"Double Rainbro Black Tea",style:"Hot",size:"Medium",cal:90,fat:0,sugar:21,carbs:22,protein:0,caffeine:50,sodium:20,allergy:""},
+  {cat:"Tea",name:"Double Rainbro Black Tea",style:"Hot",size:"Small",cal:90,fat:0,sugar:21,carbs:22,protein:0,caffeine:50,sodium:15,allergy:""},
+  {cat:"Tea",name:"Double Rainbro Green Tea",style:"Iced",size:"Large",cal:270,fat:0,sugar:64,carbs:66,protein:0,caffeine:45,sodium:15,allergy:""},
+  {cat:"Tea",name:"Double Rainbro Green Tea",style:"Iced",size:"Medium",cal:180,fat:0,sugar:42,carbs:44,protein:0,caffeine:35,sodium:10,allergy:""},
+  {cat:"Tea",name:"Double Rainbro Green Tea",style:"Iced",size:"Small",cal:90,fat:0,sugar:21,carbs:22,protein:0,caffeine:25,sodium:10,allergy:""},
+  {cat:"Tea",name:"Double Rainbro Green Tea",style:"Hot",size:"Large",cal:90,fat:0,sugar:21,carbs:22,protein:0,caffeine:80,sodium:20,allergy:""},
+  {cat:"Tea",name:"Double Rainbro Green Tea",style:"Hot",size:"Medium",cal:90,fat:0,sugar:21,carbs:22,protein:0,caffeine:40,sodium:20,allergy:""},
+  {cat:"Tea",name:"Double Rainbro Green Tea",style:"Hot",size:"Small",cal:90,fat:0,sugar:21,carbs:22,protein:0,caffeine:40,sodium:15,allergy:""},
+  {cat:"Tea",name:"Palm Beach Black Tea",style:"Iced",size:"Large",cal:270,fat:0,sugar:62,carbs:64,protein:0,caffeine:55,sodium:15,allergy:""},
+  {cat:"Tea",name:"Palm Beach Black Tea",style:"Iced",size:"Medium",cal:180,fat:0,sugar:41,carbs:42,protein:0,caffeine:45,sodium:10,allergy:""},
+  {cat:"Tea",name:"Palm Beach Black Tea",style:"Iced",size:"Small",cal:90,fat:0,sugar:21,carbs:21,protein:0,caffeine:30,sodium:10,allergy:""},
+  {cat:"Tea",name:"Palm Beach Black Tea",style:"Hot",size:"Large",cal:90,fat:0,sugar:21,carbs:21,protein:0,caffeine:100,sodium:20,allergy:""},
+  {cat:"Tea",name:"Palm Beach Black Tea",style:"Hot",size:"Medium",cal:90,fat:0,sugar:21,carbs:21,protein:0,caffeine:50,sodium:20,allergy:""},
+  {cat:"Tea",name:"Palm Beach Black Tea",style:"Hot",size:"Small",cal:90,fat:0,sugar:21,carbs:21,protein:0,caffeine:50,sodium:15,allergy:""},
+  {cat:"Tea",name:"Palm Beach Green Tea",style:"Iced",size:"Large",cal:270,fat:0,sugar:62,carbs:64,protein:0,caffeine:45,sodium:15,allergy:""},
+  {cat:"Tea",name:"Palm Beach Green Tea",style:"Iced",size:"Medium",cal:180,fat:0,sugar:41,carbs:42,protein:0,caffeine:35,sodium:10,allergy:""},
+  {cat:"Tea",name:"Palm Beach Green Tea",style:"Iced",size:"Small",cal:90,fat:0,sugar:21,carbs:21,protein:0,caffeine:25,sodium:10,allergy:""},
+  {cat:"Tea",name:"Palm Beach Green Tea",style:"Hot",size:"Large",cal:90,fat:0,sugar:21,carbs:21,protein:0,caffeine:80,sodium:20,allergy:""},
+  {cat:"Tea",name:"Palm Beach Green Tea",style:"Hot",size:"Medium",cal:90,fat:0,sugar:21,carbs:21,protein:0,caffeine:40,sodium:20,allergy:""},
+  {cat:"Tea",name:"Palm Beach Green Tea",style:"Hot",size:"Small",cal:90,fat:0,sugar:21,carbs:21,protein:0,caffeine:40,sodium:15,allergy:""},
+  {cat:"Tea",name:"Passion Fruit Black Tea",style:"Iced",size:"Large",cal:240,fat:0,sugar:56,carbs:59,protein:0,caffeine:55,sodium:15,allergy:""},
+  {cat:"Tea",name:"Passion Fruit Black Tea",style:"Iced",size:"Medium",cal:160,fat:0,sugar:37,carbs:39,protein:0,caffeine:45,sodium:10,allergy:""},
+  {cat:"Tea",name:"Passion Fruit Black Tea",style:"Iced",size:"Small",cal:80,fat:0,sugar:19,carbs:20,protein:0,caffeine:30,sodium:10,allergy:""},
+  {cat:"Tea",name:"Passion Fruit Black Tea",style:"Hot",size:"Large",cal:80,fat:0,sugar:19,carbs:20,protein:0,caffeine:100,sodium:20,allergy:""},
+  {cat:"Tea",name:"Passion Fruit Black Tea",style:"Hot",size:"Medium",cal:80,fat:0,sugar:19,carbs:20,protein:0,caffeine:50,sodium:20,allergy:""},
+  {cat:"Tea",name:"Passion Fruit Black Tea",style:"Hot",size:"Small",cal:80,fat:0,sugar:19,carbs:20,protein:0,caffeine:50,sodium:15,allergy:""},
+  {cat:"Tea",name:"Passion Fruit Green Tea",style:"Iced",size:"Large",cal:240,fat:0,sugar:56,carbs:59,protein:0,caffeine:45,sodium:15,allergy:""},
+  {cat:"Tea",name:"Passion Fruit Green Tea",style:"Iced",size:"Medium",cal:160,fat:0,sugar:37,carbs:39,protein:0,caffeine:35,sodium:10,allergy:""},
+  {cat:"Tea",name:"Passion Fruit Green Tea",style:"Iced",size:"Small",cal:80,fat:0,sugar:19,carbs:20,protein:0,caffeine:25,sodium:10,allergy:""},
+  {cat:"Tea",name:"Passion Fruit Green Tea",style:"Hot",size:"Large",cal:80,fat:0,sugar:19,carbs:20,protein:0,caffeine:80,sodium:20,allergy:""},
+  {cat:"Tea",name:"Passion Fruit Green Tea",style:"Hot",size:"Medium",cal:80,fat:0,sugar:19,carbs:20,protein:0,caffeine:40,sodium:20,allergy:""},
+  {cat:"Tea",name:"Passion Fruit Green Tea",style:"Hot",size:"Small",cal:80,fat:0,sugar:19,carbs:20,protein:0,caffeine:40,sodium:15,allergy:""},
+  {cat:"Tea",name:"Peach Black Tea",style:"Iced",size:"Large",cal:300,fat:0,sugar:68,carbs:71,protein:0,caffeine:55,sodium:15,allergy:""},
+  {cat:"Tea",name:"Peach Black Tea",style:"Iced",size:"Medium",cal:200,fat:0,sugar:45,carbs:47,protein:0,caffeine:45,sodium:10,allergy:""},
+  {cat:"Tea",name:"Peach Black Tea",style:"Iced",size:"Small",cal:100,fat:0,sugar:23,carbs:24,protein:0,caffeine:30,sodium:10,allergy:""},
+  {cat:"Tea",name:"Peach Black Tea",style:"Hot",size:"Large",cal:100,fat:0,sugar:23,carbs:24,protein:0,caffeine:100,sodium:20,allergy:""},
+  {cat:"Tea",name:"Peach Black Tea",style:"Hot",size:"Medium",cal:100,fat:0,sugar:23,carbs:24,protein:0,caffeine:50,sodium:20,allergy:""},
+  {cat:"Tea",name:"Peach Black Tea",style:"Hot",size:"Small",cal:100,fat:0,sugar:23,carbs:24,protein:0,caffeine:50,sodium:15,allergy:""},
+  {cat:"Tea",name:"Peach Green Tea",style:"Iced",size:"Large",cal:300,fat:0,sugar:68,carbs:71,protein:0,caffeine:45,sodium:15,allergy:""},
+  {cat:"Tea",name:"Peach Green Tea",style:"Iced",size:"Medium",cal:200,fat:0,sugar:45,carbs:47,protein:0,caffeine:35,sodium:10,allergy:""},
+  {cat:"Tea",name:"Peach Green Tea",style:"Iced",size:"Small",cal:100,fat:0,sugar:23,carbs:24,protein:0,caffeine:25,sodium:10,allergy:""},
+  {cat:"Tea",name:"Peach Green Tea",style:"Hot",size:"Large",cal:100,fat:0,sugar:23,carbs:24,protein:0,caffeine:80,sodium:20,allergy:""},
+  {cat:"Tea",name:"Peach Green Tea",style:"Hot",size:"Medium",cal:100,fat:0,sugar:23,carbs:24,protein:0,caffeine:40,sodium:20,allergy:""},
+  {cat:"Tea",name:"Peach Green Tea",style:"Hot",size:"Small",cal:100,fat:0,sugar:23,carbs:24,protein:0,caffeine:40,sodium:15,allergy:""},
+  {cat:"Tea",name:"Strawberry Black Tea",style:"Iced",size:"Large",cal:240,fat:0,sugar:56,carbs:59,protein:0,caffeine:55,sodium:15,allergy:""},
+  {cat:"Tea",name:"Strawberry Black Tea",style:"Iced",size:"Medium",cal:160,fat:0,sugar:37,carbs:39,protein:0,caffeine:45,sodium:10,allergy:""},
+  {cat:"Tea",name:"Strawberry Black Tea",style:"Iced",size:"Small",cal:80,fat:0,sugar:19,carbs:20,protein:0,caffeine:30,sodium:10,allergy:""},
+  {cat:"Tea",name:"Strawberry Black Tea",style:"Hot",size:"Large",cal:80,fat:0,sugar:19,carbs:20,protein:0,caffeine:100,sodium:20,allergy:""},
+  {cat:"Tea",name:"Strawberry Black Tea",style:"Hot",size:"Medium",cal:80,fat:0,sugar:19,carbs:20,protein:0,caffeine:50,sodium:20,allergy:""},
+  {cat:"Tea",name:"Strawberry Black Tea",style:"Hot",size:"Small",cal:80,fat:0,sugar:19,carbs:20,protein:0,caffeine:50,sodium:15,allergy:""},
+  {cat:"Tea",name:"Strawberry Green Tea",style:"Iced",size:"Large",cal:240,fat:0,sugar:56,carbs:59,protein:0,caffeine:45,sodium:15,allergy:""},
+  {cat:"Tea",name:"Strawberry Green Tea",style:"Iced",size:"Medium",cal:160,fat:0,sugar:37,carbs:39,protein:0,caffeine:35,sodium:10,allergy:""},
+  {cat:"Tea",name:"Strawberry Green Tea",style:"Iced",size:"Small",cal:80,fat:0,sugar:19,carbs:20,protein:0,caffeine:25,sodium:10,allergy:""},
+  {cat:"Tea",name:"Strawberry Green Tea",style:"Hot",size:"Large",cal:80,fat:0,sugar:19,carbs:20,protein:0,caffeine:80,sodium:20,allergy:""},
+  {cat:"Tea",name:"Strawberry Green Tea",style:"Hot",size:"Medium",cal:80,fat:0,sugar:19,carbs:20,protein:0,caffeine:40,sodium:20,allergy:""},
+  {cat:"Tea",name:"Strawberry Green Tea",style:"Hot",size:"Small",cal:80,fat:0,sugar:19,carbs:20,protein:0,caffeine:40,sodium:15,allergy:""},
+  {cat:"Tea",name:"Tropical Black Tea",style:"Iced",size:"Large",cal:260,fat:0,sugar:64,carbs:65,protein:0,caffeine:55,sodium:15,allergy:""},
+  {cat:"Tea",name:"Tropical Black Tea",style:"Iced",size:"Medium",cal:170,fat:0,sugar:43,carbs:44,protein:0,caffeine:45,sodium:10,allergy:""},
+  {cat:"Tea",name:"Tropical Black Tea",style:"Iced",size:"Small",cal:80,fat:0,sugar:21,carbs:21,protein:0,caffeine:30,sodium:10,allergy:""},
+  {cat:"Tea",name:"Tropical Black Tea",style:"Hot",size:"Large",cal:80,fat:0,sugar:21,carbs:21,protein:0,caffeine:100,sodium:20,allergy:""},
+  {cat:"Tea",name:"Tropical Black Tea",style:"Hot",size:"Medium",cal:80,fat:0,sugar:21,carbs:21,protein:0,caffeine:50,sodium:20,allergy:""},
+  {cat:"Tea",name:"Tropical Black Tea",style:"Hot",size:"Small",cal:80,fat:0,sugar:21,carbs:21,protein:0,caffeine:50,sodium:15,allergy:""},
+  {cat:"Tea",name:"Tropical Green Tea",style:"Iced",size:"Large",cal:260,fat:0,sugar:64,carbs:65,protein:0,caffeine:40,sodium:15,allergy:""},
+  {cat:"Tea",name:"Tropical Green Tea",style:"Iced",size:"Medium",cal:170,fat:0,sugar:43,carbs:44,protein:0,caffeine:35,sodium:10,allergy:""},
+  {cat:"Tea",name:"Tropical Green Tea",style:"Iced",size:"Small",cal:80,fat:0,sugar:21,carbs:21,protein:0,caffeine:25,sodium:10,allergy:""},
+  {cat:"Tea",name:"Tropical Green Tea",style:"Hot",size:"Large",cal:80,fat:0,sugar:21,carbs:21,protein:0,caffeine:80,sodium:20,allergy:""},
+  {cat:"Tea",name:"Tropical Green Tea",style:"Hot",size:"Medium",cal:80,fat:0,sugar:21,carbs:21,protein:0,caffeine:40,sodium:20,allergy:""},
+  {cat:"Tea",name:"Tropical Green Tea",style:"Hot",size:"Small",cal:80,fat:0,sugar:21,carbs:21,protein:0,caffeine:40,sodium:15,allergy:""},
+  {cat:"Tea",name:"Electric Berry Black Tea",style:"Iced",size:"Large",cal:250,fat:0,sugar:62,carbs:62,protein:0,caffeine:55,sodium:15,allergy:""},
+  {cat:"Tea",name:"Electric Berry Black Tea",style:"Iced",size:"Medium",cal:170,fat:0,sugar:41,carbs:41,protein:0,caffeine:45,sodium:10,allergy:""},
+  {cat:"Tea",name:"Electric Berry Black Tea",style:"Iced",size:"Small",cal:80,fat:0,sugar:21,carbs:21,protein:0,caffeine:30,sodium:10,allergy:""},
+  {cat:"Tea",name:"Electric Berry Black Tea",style:"Hot",size:"Large",cal:80,fat:0,sugar:21,carbs:21,protein:0,caffeine:100,sodium:20,allergy:""},
+  {cat:"Tea",name:"Electric Berry Black Tea",style:"Hot",size:"Medium",cal:80,fat:0,sugar:21,carbs:21,protein:0,caffeine:50,sodium:20,allergy:""},
+  {cat:"Tea",name:"Electric Berry Black Tea",style:"Hot",size:"Small",cal:80,fat:0,sugar:21,carbs:21,protein:0,caffeine:50,sodium:15,allergy:""},
+  {cat:"Tea",name:"Electric Berry Green Tea",style:"Iced",size:"Large",cal:250,fat:0,sugar:62,carbs:62,protein:0,caffeine:45,sodium:15,allergy:""},
+  {cat:"Tea",name:"Electric Berry Green Tea",style:"Iced",size:"Medium",cal:170,fat:0,sugar:41,carbs:41,protein:0,caffeine:35,sodium:10,allergy:""},
+  {cat:"Tea",name:"Electric Berry Green Tea",style:"Iced",size:"Small",cal:80,fat:0,sugar:21,carbs:21,protein:0,caffeine:25,sodium:10,allergy:""},
+  {cat:"Tea",name:"Electric Berry Green Tea",style:"Hot",size:"Large",cal:80,fat:0,sugar:21,carbs:21,protein:0,caffeine:80,sodium:20,allergy:""},
+  {cat:"Tea",name:"Electric Berry Green Tea",style:"Hot",size:"Medium",cal:80,fat:0,sugar:21,carbs:21,protein:0,caffeine:40,sodium:20,allergy:""},
+  {cat:"Tea",name:"Electric Berry Green Tea",style:"Hot",size:"Small",cal:80,fat:0,sugar:21,carbs:21,protein:0,caffeine:40,sodium:15,allergy:""},
+  {cat:"Tea",name:"Zero Sugar Strawberry Black Tea",style:"Iced",size:"Large",cal:0,fat:0,sugar:0,carbs:0,protein:0,caffeine:55,sodium:30,allergy:""},
+  {cat:"Tea",name:"Zero Sugar Strawberry Black Tea",style:"Iced",size:"Medium",cal:0,fat:0,sugar:0,carbs:0,protein:0,caffeine:45,sodium:20,allergy:""},
+  {cat:"Tea",name:"Zero Sugar Strawberry Black Tea",style:"Iced",size:"Small",cal:0,fat:0,sugar:0,carbs:0,protein:0,caffeine:30,sodium:15,allergy:""},
+  {cat:"Tea",name:"Zero Sugar Strawberry Black Tea",style:"Hot",size:"Large",cal:0,fat:0,sugar:0,carbs:0,protein:0,caffeine:100,sodium:25,allergy:""},
+  {cat:"Tea",name:"Zero Sugar Strawberry Black Tea",style:"Hot",size:"Medium",cal:0,fat:0,sugar:0,carbs:0,protein:0,caffeine:50,sodium:25,allergy:""},
+  {cat:"Tea",name:"Zero Sugar Strawberry Black Tea",style:"Hot",size:"Small",cal:0,fat:0,sugar:0,carbs:0,protein:0,caffeine:50,sodium:20,allergy:""},
+  {cat:"Tea",name:"Zero Sugar Strawberry Green Tea",style:"Iced",size:"Large",cal:0,fat:0,sugar:0,carbs:0,protein:0,caffeine:45,sodium:30,allergy:""},
+  {cat:"Tea",name:"Zero Sugar Strawberry Green Tea",style:"Iced",size:"Medium",cal:0,fat:0,sugar:0,carbs:0,protein:0,caffeine:35,sodium:20,allergy:""},
+  {cat:"Tea",name:"Zero Sugar Strawberry Green Tea",style:"Iced",size:"Small",cal:0,fat:0,sugar:0,carbs:0,protein:0,caffeine:25,sodium:15,allergy:""},
+  {cat:"Tea",name:"Zero Sugar Strawberry Green Tea",style:"Hot",size:"Large",cal:0,fat:0,sugar:0,carbs:0,protein:0,caffeine:80,sodium:25,allergy:""},
+  {cat:"Tea",name:"Zero Sugar Strawberry Green Tea",style:"Hot",size:"Medium",cal:0,fat:0,sugar:0,carbs:0,protein:0,caffeine:40,sodium:25,allergy:""},
+  {cat:"Tea",name:"Zero Sugar Strawberry Green Tea",style:"Hot",size:"Small",cal:0,fat:0,sugar:0,carbs:0,protein:0,caffeine:40,sodium:20,allergy:""},
+
+  // ── SMOOTHIE ──
+  {cat:"Smoothie",name:"Green Apple Smoothie",style:"Blended",size:"Large",cal:730,fat:0,sugar:168,carbs:175,protein:1,caffeine:0,sodium:20,allergy:""},
+  {cat:"Smoothie",name:"Green Apple Smoothie",style:"Blended",size:"Medium",cal:550,fat:0,sugar:126,carbs:131,protein:1,caffeine:0,sodium:15,allergy:""},
+  {cat:"Smoothie",name:"Green Apple Smoothie",style:"Blended",size:"Small",cal:360,fat:0,sugar:84,carbs:88,protein:0,caffeine:0,sodium:10,allergy:""},
+  {cat:"Smoothie",name:"Green Apple Smoothie",style:"Blended",size:"Kids",cal:230,fat:0,sugar:52,carbs:55,protein:0,caffeine:0,sodium:5,allergy:""},
+  {cat:"Smoothie",name:"Mango Smoothie",style:"Blended",size:"Large",cal:720,fat:1,sugar:170,carbs:177,protein:1,caffeine:0,sodium:30,allergy:""},
+  {cat:"Smoothie",name:"Mango Smoothie",style:"Blended",size:"Medium",cal:540,fat:1,sugar:128,carbs:133,protein:0,caffeine:0,sodium:20,allergy:""},
+  {cat:"Smoothie",name:"Mango Smoothie",style:"Blended",size:"Small",cal:360,fat:0.5,sugar:85,carbs:89,protein:0,caffeine:0,sodium:15,allergy:""},
+  {cat:"Smoothie",name:"Mango Smoothie",style:"Blended",size:"Kids",cal:230,fat:0,sugar:53,carbs:55,protein:0,caffeine:0,sodium:10,allergy:""},
+  {cat:"Smoothie",name:"Peach Smoothie",style:"Blended",size:"Large",cal:830,fat:0,sugar:196,carbs:201,protein:0,caffeine:0,sodium:0,allergy:""},
+  {cat:"Smoothie",name:"Peach Smoothie",style:"Blended",size:"Medium",cal:620,fat:0,sugar:147,carbs:151,protein:0,caffeine:0,sodium:0,allergy:""},
+  {cat:"Smoothie",name:"Peach Smoothie",style:"Blended",size:"Small",cal:410,fat:0,sugar:98,carbs:101,protein:0,caffeine:0,sodium:0,allergy:""},
+  {cat:"Smoothie",name:"Peach Smoothie",style:"Blended",size:"Kids",cal:260,fat:0,sugar:61,carbs:63,protein:0,caffeine:0,sodium:0,allergy:""},
+  {cat:"Smoothie",name:"Strawberry Smoothie",style:"Blended",size:"Large",cal:610,fat:0,sugar:138,carbs:148,protein:1,caffeine:0,sodium:10,allergy:""},
+  {cat:"Smoothie",name:"Strawberry Smoothie",style:"Blended",size:"Medium",cal:450,fat:0,sugar:104,carbs:111,protein:1,caffeine:0,sodium:10,allergy:""},
+  {cat:"Smoothie",name:"Strawberry Smoothie",style:"Blended",size:"Small",cal:300,fat:0,sugar:69,carbs:74,protein:0,caffeine:0,sodium:5,allergy:""},
+  {cat:"Smoothie",name:"Strawberry Smoothie",style:"Blended",size:"Kids",cal:190,fat:0,sugar:43,carbs:46,protein:0,caffeine:0,sodium:0,allergy:""},
+
+  // ── PROTEIN COFFEE ──
+  {cat:"Protein Coffee",name:"Salted Caramel Protein Latte",style:"Hot",size:"Large",cal:420,fat:11,sugar:21,carbs:46,protein:38,caffeine:190,sodium:400,allergy:"Milk, Soy"},
+  {cat:"Protein Coffee",name:"Salted Caramel Protein Latte",style:"Hot",size:"Medium",cal:360,fat:10,sugar:18,carbs:42,protein:32,caffeine:95,sodium:370,allergy:"Milk, Soy"},
+  {cat:"Protein Coffee",name:"Salted Caramel Protein Latte",style:"Hot",size:"Small",cal:280,fat:7,sugar:12,carbs:36,protein:22,caffeine:95,sodium:310,allergy:"Milk, Soy"},
+  {cat:"Protein Coffee",name:"Salted Caramel Protein Latte",style:"Iced",size:"Large",cal:330,fat:9,sugar:15,carbs:41,protein:28,caffeine:190,sodium:340,allergy:"Milk, Soy"},
+  {cat:"Protein Coffee",name:"Salted Caramel Protein Latte",style:"Iced",size:"Medium",cal:280,fat:7,sugar:12,carbs:36,protein:22,caffeine:95,sodium:310,allergy:"Milk, Soy"},
+  {cat:"Protein Coffee",name:"Salted Caramel Protein Latte",style:"Iced",size:"Small",cal:190,fat:5,sugar:7,carbs:30,protein:11,caffeine:95,sodium:250,allergy:"Milk, Soy"},
+  {cat:"Protein Coffee",name:"Salted Caramel Protein Mocha",style:"Hot",size:"Large",cal:430,fat:10,sugar:21,carbs:50,protein:39,caffeine:190,sodium:370,allergy:"Milk, Soy"},
+  {cat:"Protein Coffee",name:"Salted Caramel Protein Mocha",style:"Hot",size:"Medium",cal:370,fat:9,sugar:18,carbs:45,protein:33,caffeine:95,sodium:340,allergy:"Milk, Soy"},
+  {cat:"Protein Coffee",name:"Salted Caramel Protein Mocha",style:"Hot",size:"Small",cal:290,fat:7,sugar:12,carbs:39,protein:22,caffeine:95,sodium:280,allergy:"Milk, Soy"},
+  {cat:"Protein Coffee",name:"Salted Caramel Protein Mocha",style:"Iced",size:"Large",cal:340,fat:8,sugar:15,carbs:44,protein:28,caffeine:190,sodium:310,allergy:"Milk, Soy"},
+  {cat:"Protein Coffee",name:"Salted Caramel Protein Mocha",style:"Iced",size:"Medium",cal:290,fat:7,sugar:12,carbs:39,protein:22,caffeine:95,sodium:280,allergy:"Milk, Soy"},
+  {cat:"Protein Coffee",name:"Salted Caramel Protein Mocha",style:"Iced",size:"Small",cal:200,fat:4.5,sugar:6,carbs:33,protein:12,caffeine:95,sodium:220,allergy:"Milk, Soy"},
+  {cat:"Protein Coffee",name:"Vanilla Protein Latte",style:"Hot",size:"Large",cal:340,fat:9,sugar:22,carbs:25,protein:40,caffeine:90,sodium:230,allergy:"Milk"},
+  {cat:"Protein Coffee",name:"Vanilla Protein Latte",style:"Hot",size:"Medium",cal:290,fat:8,sugar:19,carbs:21,protein:35,caffeine:80,sodium:200,allergy:"Milk"},
+  {cat:"Protein Coffee",name:"Vanilla Protein Latte",style:"Hot",size:"Small",cal:200,fat:5,sugar:13,carbs:15,protein:24,caffeine:50,sodium:140,allergy:"Milk"},
+  {cat:"Protein Coffee",name:"Vanilla Protein Latte",style:"Iced",size:"Large",cal:260,fat:7,sugar:16,carbs:19,protein:30,caffeine:60,sodium:170,allergy:"Milk"},
+  {cat:"Protein Coffee",name:"Vanilla Protein Latte",style:"Iced",size:"Medium",cal:200,fat:5,sugar:13,carbs:15,protein:24,caffeine:50,sodium:140,allergy:"Milk"},
+  {cat:"Protein Coffee",name:"Vanilla Protein Latte",style:"Iced",size:"Small",cal:120,fat:3,sugar:7,carbs:9,protein:14,caffeine:30,sodium:80,allergy:"Milk"},
+  {cat:"Protein Coffee",name:"Protein Latte",style:"Hot",size:"Large",cal:360,fat:10,sugar:24,carbs:26,protein:43,caffeine:90,sodium:240,allergy:"Milk"},
+  {cat:"Protein Coffee",name:"Protein Latte",style:"Hot",size:"Medium",cal:310,fat:8,sugar:21,carbs:22,protein:37,caffeine:80,sodium:210,allergy:"Milk"},
+  {cat:"Protein Coffee",name:"Protein Latte",style:"Hot",size:"Small",cal:230,fat:6,sugar:15,carbs:16,protein:27,caffeine:60,sodium:150,allergy:"Milk"},
+  {cat:"Protein Coffee",name:"Protein Latte",style:"Iced",size:"Large",cal:280,fat:7,sugar:18,carbs:21,protein:33,caffeine:70,sodium:180,allergy:"Milk"},
+  {cat:"Protein Coffee",name:"Protein Latte",style:"Iced",size:"Medium",cal:230,fat:6,sugar:15,carbs:16,protein:27,caffeine:60,sodium:150,allergy:"Milk"},
+  {cat:"Protein Coffee",name:"Protein Latte",style:"Iced",size:"Small",cal:140,fat:3.5,sugar:9,carbs:10,protein:16,caffeine:35,sodium:90,allergy:"Milk"},
+];
+
+const CATS = [...new Set(DB.map(d=>d.cat))];
+let st = {cat:null,name:null,style:null,size:null,step:1};
+let mode = 'build';
+let expFilter = 'all';
+let cmpA = null, cmpB = null;
+
+// ── HELPERS ──
+function calColor(c){
+  if(c<=200) return '#1a6b4a';
+  if(c<=400) return '#e8a020';
+  if(c<=600) return '#d07020';
+  return '#c83030';
+}
+
+function healthBadges(d){
+  const b=[];
+  if(d.cal===0) b.push({t:'Zero calorie',c:'hb-good'});
+  else if(d.cal<200) b.push({t:'Low calorie',c:'hb-good'});
+  if(d.sugar===0) b.push({t:'Sugar free',c:'hb-good'});
+  else if(d.sugar>100) b.push({t:'Extreme sugar',c:'hb-danger'});
+  else if(d.sugar>70)  b.push({t:'Very high sugar',c:'hb-danger'});
+  else if(d.sugar>35)  b.push({t:'High sugar',c:'hb-warn'});
+  if(d.caffeine>400)      b.push({t:'Extreme caffeine ⚠',c:'hb-danger'});
+  else if(d.caffeine>300) b.push({t:'Very high caffeine',c:'hb-danger'});
+  else if(d.caffeine>150) b.push({t:'High caffeine',c:'hb-warn'});
+  else if(d.caffeine===0) b.push({t:'Caffeine free',c:'hb-info'});
+  if(d.protein>=30)    b.push({t:'Very high protein',c:'hb-good'});
+  else if(d.protein>15) b.push({t:'High protein',c:'hb-good'});
+  if(!d.allergy) b.push({t:'Dairy free',c:'hb-good'});
+  return b;
+}
+
+// ── SHOW NUTRITION (used by all three modes) ──
+// Writes nutrition card into `el`. Passes DB index of alts so clicks are safe.
+function showNutrition(d, el, fromBuild){
+  const pct  = Math.min(100, Math.round(d.cal/2000*100));
+  const col  = calColor(d.cal);
+  const badges = healthBadges(d);
+  // find up to 3 lower-cal alts in same category, different name
+  const altItems = DB
+    .map((x,i)=>({item:x,idx:i}))
+    .filter(({item:x})=>x.cat===d.cat && x.name!==d.name && x.cal<d.cal && x.cal>0)
+    .sort((a,b)=>a.item.cal-b.item.cal)
+    .slice(0,3);
+
+  el.innerHTML = `<div class="fade-in">
+    <div class="result-name">${esc(d.name)}</div>
+    <div class="result-sub">${esc(d.style)} · ${esc(d.size)}${
+      d.allergy
+        ? ' · <span style="color:#9a6b00">⚠ '+esc(d.allergy)+'</span>'
+        : ' · <span style="color:#1a6b4a">✓ Dairy free</span>'
+    }</div>
+    <div class="cal-display">
+      <div class="cal-num" style="color:${col}">${d.cal}</div>
+      <div class="cal-label">calories &nbsp;·&nbsp; ${pct}% of 2,000 daily goal</div>
+    </div>
+    <div class="cal-bar"><div class="cal-fill" style="width:0%;background:${col}" id="cal-bar-fill"></div></div>
+    <div class="nutrient-grid">
+      <div class="nut-card"><div class="nut-val" style="color:${d.sugar>50?'#c83030':d.sugar>25?'#d07020':'inherit'}">${d.sugar}g</div><div class="nut-lbl">Sugar</div></div>
+      <div class="nut-card"><div class="nut-val" style="color:${d.caffeine>300?'#c83030':d.caffeine>150?'#d07020':'inherit'}">${d.caffeine}mg</div><div class="nut-lbl">Caffeine</div></div>
+      <div class="nut-card"><div class="nut-val" style="color:${d.protein>15?'#1a6b4a':'inherit'}">${d.protein}g</div><div class="nut-lbl">Protein</div></div>
+      <div class="nut-card"><div class="nut-val">${d.fat}g</div><div class="nut-lbl">Total Fat</div></div>
+      <div class="nut-card"><div class="nut-val">${d.carbs}g</div><div class="nut-lbl">Carbs</div></div>
+      <div class="nut-card"><div class="nut-val">${d.sodium}mg</div><div class="nut-lbl">Sodium</div></div>
+    </div>
+    <div class="badge-row">${badges.map(b=>`<span class="hbadge ${b.c}">${b.t}</span>`).join('')}</div>
+    ${altItems.length ? `
+      <div class="divider"></div>
+      <div class="alts-label">💡 Lower-calorie alternatives</div>
+      ${altItems.map(({item:a,idx:ai})=>`
+        <div class="alt-row" data-altidx="${ai}" data-frombuild="${fromBuild?'1':'0'}" style="cursor:pointer">
+          <div>
+            <div class="alt-name-t">${esc(a.name)}</div>
+            <div class="alt-meta">${esc(a.style)} · ${esc(a.size)} · ${a.cal} cal</div>
+          </div>
+          <span class="alt-save">−${d.cal - a.cal} cal</span>
+        </div>`).join('')}` : ''}
+  </div>`;
+
+  // Animate calorie bar
+  setTimeout(()=>{
+    const f=document.getElementById('cal-bar-fill');
+    if(f) f.style.width = pct+'%';
+  }, 50);
+
+  // Attach alt-row click listeners (safe — no string eval)
+  el.querySelectorAll('.alt-row[data-altidx]').forEach(row=>{
+    row.addEventListener('click', function(){
+      const ai       = parseInt(this.dataset.altidx, 10);
+      const fromBld  = this.dataset.frombuild === '1';
+      const altDrink = DB[ai];
+      if(!altDrink) return;
+      if(fromBld){
+        // Update the build state so the left panel reflects the new selection
+        st.cat   = altDrink.cat;
+        st.name  = altDrink.name;
+        st.style = altDrink.style;
+        st.size  = altDrink.size;
+        st.step  = 5;
+        renderStep();
+        const rc = document.getElementById('res-content');
+        rc.style.display = 'block';
+        document.getElementById('empty-box').style.display = 'none';
+        showNutrition(altDrink, rc, true);
+        // Smooth scroll to result panel on mobile
+        rc.scrollIntoView({behavior:'smooth', block:'nearest'});
+      } else {
+        // Explore mode — just update the result panel
+        showNutrition(altDrink, el, false);
+      }
+    });
+  });
+}
+
+// Simple HTML-escape to prevent any stray quotes/tags breaking innerHTML
+function esc(s){
+  return String(s)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+
+// ── BUILD MODE ──
+function renderStep(){
+  const track   = document.getElementById('step-track');
+  const content = document.getElementById('step-content');
+  if(!track || !content) return;
+
+  const totalSteps = 4;
+  track.innerHTML = Array.from({length:totalSteps},(_,i)=>
+    `<div class="step-pip ${i < st.step-1 ? 'done' : i === st.step-1 ? 'active' : ''}"></div>`
+  ).join('');
+
+  if(st.step === 1){
+    // ── Step 1: categories ──
+    content.innerHTML = `<div class="panel-label">Step 1 — choose a category</div><div class="option-grid" id="cat-grid"></div>`;
+    const grid = document.getElementById('cat-grid');
+    CATS.forEach(c=>{
+      const btn = document.createElement('button');
+      btn.className = 'opt-btn' + (st.cat===c ? ' sel' : '');
+      btn.textContent = c;
+      btn.addEventListener('click', ()=>selCat(c));
+      grid.appendChild(btn);
+    });
+
+  } else if(st.step === 2){
+    // ── Step 2: drink names ──
+    const names = [...new Set(DB.filter(d=>d.cat===st.cat).map(d=>d.name))];
+    content.innerHTML = `
+      <button class="back-link" id="back-1">← Back</button>
+      <div class="panel-label">Step 2 — choose a drink</div>
+      <div class="drink-scroll" id="name-list"></div>`;
+    document.getElementById('back-1').addEventListener('click', ()=>goBack(1));
+    const list = document.getElementById('name-list');
+    names.forEach(n=>{
+      const row = document.createElement('div');
+      row.className = 'drink-row' + (st.name===n ? ' sel' : '');
+      row.innerHTML = `<div class="drink-row-name">${esc(n)}</div>`;
+      row.addEventListener('click', ()=>selName(n));
+      list.appendChild(row);
+    });
+
+  } else if(st.step === 3){
+    // ── Step 3: style ──
+    const styles = [...new Set(DB.filter(d=>d.cat===st.cat && d.name===st.name).map(d=>d.style))];
+    content.innerHTML = `
+      <button class="back-link" id="back-2">← Back</button>
+      <div class="panel-label">Step 3 — choose style</div>
+      <div class="option-grid" id="style-grid"></div>`;
+    document.getElementById('back-2').addEventListener('click', ()=>goBack(2));
+    const grid = document.getElementById('style-grid');
+    styles.forEach(s=>{
+      const btn = document.createElement('button');
+      btn.className = 'opt-btn' + (st.style===s ? ' sel' : '');
+      btn.textContent = s;
+      btn.addEventListener('click', ()=>selStyle(s));
+      grid.appendChild(btn);
+    });
+
+  } else if(st.step >= 4){
+    // ── Step 4: size ──
+    const sizes = [...new Set(DB.filter(d=>d.cat===st.cat && d.name===st.name && d.style===st.style).map(d=>d.size))];
+    const ord = ['Kids','Small','Medium','Large'];
+    sizes.sort((a,b)=>ord.indexOf(a)-ord.indexOf(b));
+    content.innerHTML = `
+      <button class="back-link" id="back-3">← Back</button>
+      <div class="panel-label">Step 4 — choose size</div>
+      <div class="option-grid" id="size-grid"></div>`;
+    document.getElementById('back-3').addEventListener('click', ()=>goBack(3));
+    const grid = document.getElementById('size-grid');
+    sizes.forEach(s=>{
+      const entry = DB.find(d=>d.cat===st.cat && d.name===st.name && d.style===st.style && d.size===s);
+      const btn   = document.createElement('button');
+      btn.className = 'opt-btn' + (st.size===s ? ' sel' : '');
+      btn.innerHTML = `<div>${esc(s)}</div><div class="sub">${entry ? entry.cal+' cal' : ''}</div>`;
+      btn.addEventListener('click', ()=>selSize(s));
+      grid.appendChild(btn);
+    });
+  }
+}
+
+function selCat(c){
+  st = {cat:c, name:null, style:null, size:null, step:2};
+  renderStep();
+}
+function selName(n){
+  st.name = n; st.style = null; st.size = null; st.step = 3;
+  renderStep();
+}
+function selStyle(s){
+  st.style = s; st.size = null; st.step = 4;
+  renderStep();
+}
+function selSize(s){
+  st.size = s; st.step = 5;
+  renderStep();
+  const d = DB.find(x=>x.cat===st.cat && x.name===st.name && x.style===st.style && x.size===st.size);
+  if(!d) return;
+  document.getElementById('empty-box').style.display  = 'none';
+  const rc = document.getElementById('res-content');
+  rc.style.display = 'block';
+  showNutrition(d, rc, true);
+}
+function goBack(s){
+  st.step = s;
+  if(s===1){ st.cat=null; st.name=null; st.style=null; st.size=null; }
+  if(s===2){ st.name=null; st.style=null; st.size=null; }
+  if(s===3){ st.style=null; st.size=null; }
+  renderStep();
+}
+
+// ── EXPLORE MODE ──
+function setFilter(f, el){
+  expFilter = f;
+  document.querySelectorAll('#exp-filters .filter-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  expSel = null;
+  renderExplore();
+}
+function filteredDB(){
+  let d = [...DB];
+  const q = (document.getElementById('exp-search')||{}).value || '';
+  if(q) d = d.filter(x=>(x.name+x.cat+x.style+x.size).toLowerCase().includes(q.toLowerCase()));
+  if(expFilter==='low-cal')      d = d.filter(x=>x.cal>0 && x.cal<200);
+  if(expFilter==='low-sugar')    d = d.filter(x=>x.sugar<=10);
+  if(expFilter==='high-protein') d = d.filter(x=>x.protein>10);
+  if(expFilter==='low-caffeine') d = d.filter(x=>x.caffeine<50);
+  if(expFilter==='dairy-free')   d = d.filter(x=>!x.allergy);
+  if(expFilter==='zero-cal')     d = d.filter(x=>x.cal===0);
+  return d;
+}
+let expSel = null;
+// Store the filtered list at render time so click indices are stable
+let _expList = [];
+function renderExplore(){
+  const list = document.getElementById('exp-list');
+  if(!list) return;
+  _expList = filteredDB();
+  if(!_expList.length){
+    list.innerHTML='<div style="text-align:center;padding:2rem;color:var(--text3);font-size:14px">No drinks match. Try adjusting your filters.</div>';
+    return;
+  }
+  list.innerHTML = '';
+  _expList.forEach((x,i)=>{
+    const row = document.createElement('div');
+    row.className = 'drink-row' + (expSel===i ? ' sel' : '');
+    row.innerHTML = `
+      <div class="drink-row-name">${esc(x.name)} <span style="font-weight:400;color:var(--text3)">${esc(x.style)} ${esc(x.size)}</span></div>
+      <div class="drink-row-meta">${esc(x.cat)} · ${x.cal} cal · ${x.sugar}g sugar · ${x.caffeine}mg caffeine</div>`;
+    row.addEventListener('click', ()=>selExplore(i));
+    list.appendChild(row);
+  });
+}
+function selExplore(i){
+  expSel = i;
+  const d = _expList[i];
+  renderExplore();
+  const er = document.getElementById('exp-result');
+  er.innerHTML = '';
+  showNutrition(d, er, false);
+}
+
+// ── COMPARE MODE ──
+let _cmpFilteredA = [], _cmpFilteredB = [];
+function renderCmpList(ab){
+  const inp  = document.getElementById('cmp-'+ab+'-inp');
+  const list = document.getElementById('cmp-'+ab+'-list');
+  const q    = inp ? inp.value.toLowerCase() : '';
+  const filtered = DB.filter(x=>(x.name+x.style+x.size+x.cat).toLowerCase().includes(q));
+  if(ab==='a') _cmpFilteredA = filtered;
+  else         _cmpFilteredB = filtered;
+  list.innerHTML = '';
+  filtered.slice(0,50).forEach((x,i)=>{
+    const row = document.createElement('div');
+    row.className = 'drink-row';
+    row.innerHTML = `
+      <div class="drink-row-name" style="font-size:13px">${esc(x.name)} ${esc(x.style)} ${esc(x.size)}</div>
+      <div class="drink-row-meta">${esc(x.cat)} · ${x.cal} cal · ${x.sugar}g sugar · ${x.caffeine}mg caffeine</div>`;
+    row.addEventListener('click', ()=>selCmp(ab, i));
+    list.appendChild(row);
+  });
+}
+function selCmp(ab, i){
+  const src = ab==='a' ? _cmpFilteredA : _cmpFilteredB;
+  const d   = src[i];
+  if(!d) return;
+  if(ab==='a') cmpA = d; else cmpB = d;
+  renderCmpResult();
+}
+function renderCmpResult(){
+  const r = document.getElementById('cmp-result');
+  if(!cmpA || !cmpB) return;
+  const metrics = [
+    ['Calories','cal','kcal',false],
+    ['Sugar','sugar','g',false],
+    ['Caffeine','caffeine','mg',false],
+    ['Fat','fat','g',false],
+    ['Protein','protein','g',true],
+    ['Carbs','carbs','g',false],
+    ['Sodium','sodium','mg',false]
+  ];
+  r.innerHTML = `
+    <div class="cmp-header-row">
+      <span></span>
+      <span style="color:var(--text)">${esc(cmpA.name)} <span style="font-weight:400;font-size:11px">${esc(cmpA.style)} ${esc(cmpA.size)}</span></span>
+      <span style="color:var(--text)">${esc(cmpB.name)} <span style="font-weight:400;font-size:11px">${esc(cmpB.style)} ${esc(cmpB.size)}</span></span>
+    </div>
+    ${metrics.map(([label,key,unit,higherBetter])=>{
+      const aWins = higherBetter ? cmpA[key]>=cmpB[key] : cmpA[key]<=cmpB[key];
+      const bWins = higherBetter ? cmpB[key]>=cmpA[key] : cmpB[key]<=cmpA[key];
+      const tie   = cmpA[key]===cmpB[key];
+      return `<div class="cmp-data-row">
+        <span style="color:var(--text2);font-size:13px">${label}</span>
+        <span class="${!tie&&aWins?'cmp-winner':''}">${cmpA[key]}${unit}</span>
+        <span class="${!tie&&bWins?'cmp-winner':''}">${cmpB[key]}${unit}</span>
+      </div>`;
+    }).join('')}
+    <div class="cmp-legend"><span>Green</span> = better value for each nutrient</div>`;
+}
+
+// ── MODE TOGGLE ──
+function setMode(m){
+  mode = m;
+  ['build','explore','compare'].forEach(v=>{
+    document.getElementById('view-'+v).style.display = v===m ? 'block' : 'none';
+    document.getElementById('mb-'+v).classList.toggle('active', v===m);
+  });
+  if(m==='explore') renderExplore();
+  if(m==='compare'){ renderCmpList('a'); renderCmpList('b'); }
+}
+
+// ── FAQ ──
+function toggleFaq(btn){
+  btn.closest('.faq-item').classList.toggle('open');
+}
+
+// ── INIT ──
+renderStep();
+
+</script>
+</Base>

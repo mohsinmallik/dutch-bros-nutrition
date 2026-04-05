@@ -1,0 +1,333 @@
+---
+import Base from '../../layouts/Base.astro';
+import { DB } from '../../data/drinks.js';
+import { drinkSlug, categorySlug, calColor } from '../../data/utils.js';
+
+export async function getStaticPaths() {
+  return DB.map(drink => ({
+    params: { slug: drinkSlug(drink) },
+    props: { drink }
+  }));
+}
+
+const { drink } = Astro.props;
+
+// All variations of the same drink name within the same category
+const allVariations = DB.filter(d => d.name === drink.name && d.cat === drink.cat);
+const otherVariations = allVariations.filter(d => drinkSlug(d) !== drinkSlug(drink));
+
+// Lower-calorie alternatives in the same category
+const alternatives = DB
+  .filter(d => d.cat === drink.cat && d.name !== drink.name && d.cal < drink.cal && d.cal > 0)
+  .sort((a, b) => a.cal - b.cal)
+  .slice(0, 4);
+
+const calPct = Math.min(100, Math.round(drink.cal / 2000 * 100));
+const col = calColor(drink.cal);
+
+// Health badges
+const badges = [];
+if (drink.cal === 0) badges.push({ text: 'Zero calorie', cls: 'good' });
+else if (drink.cal < 200) badges.push({ text: 'Low calorie', cls: 'good' });
+else if (drink.cal > 700) badges.push({ text: 'High calorie', cls: 'danger' });
+if (drink.sugar === 0) badges.push({ text: 'Sugar free', cls: 'good' });
+else if (drink.sugar > 100) badges.push({ text: 'Very high sugar', cls: 'danger' });
+else if (drink.sugar > 50) badges.push({ text: 'High sugar', cls: 'warn' });
+if (drink.caffeine === 0) badges.push({ text: 'Caffeine free', cls: 'info' });
+else if (drink.caffeine > 400) badges.push({ text: 'Extreme caffeine ⚠', cls: 'danger' });
+else if (drink.caffeine > 300) badges.push({ text: 'Very high caffeine', cls: 'danger' });
+else if (drink.caffeine > 150) badges.push({ text: 'High caffeine', cls: 'warn' });
+if (drink.protein >= 30) badges.push({ text: 'Very high protein', cls: 'good' });
+else if (drink.protein >= 15) badges.push({ text: 'High protein', cls: 'good' });
+if (!drink.allergy) badges.push({ text: 'Dairy free', cls: 'good' });
+
+const pageTitle = `Dutch Bros ${drink.name} ${drink.style} ${drink.size} — Calories & Nutrition 2026`;
+const pageDesc = `Dutch Bros ${drink.name} ${drink.style} ${drink.size}: ${drink.cal} calories, ${drink.sugar}g sugar, ${drink.caffeine}mg caffeine, ${drink.protein}g protein. Full nutrition facts.`;
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "NutritionInformation",
+  "name": `Dutch Bros ${drink.name} ${drink.style} ${drink.size}`,
+  "calories": `${drink.cal} kcal`,
+  "sugarContent": `${drink.sugar} g`,
+  "fatContent": `${drink.fat} g`,
+  "carbohydrateContent": `${drink.carbs} g`,
+  "proteinContent": `${drink.protein} g`,
+  "sodiumContent": `${drink.sodium} mg`,
+};
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://dutchbrosnutritioncalculator.netlify.app/" },
+    { "@type": "ListItem", "position": 2, "name": "Categories", "item": "https://dutchbrosnutritioncalculator.netlify.app/categories" },
+    { "@type": "ListItem", "position": 3, "name": drink.cat, "item": `https://dutchbrosnutritioncalculator.netlify.app/category/${categorySlug(drink.cat)}` },
+    { "@type": "ListItem", "position": 4, "name": `${drink.name} ${drink.style} ${drink.size}` }
+  ]
+};
+---
+
+<Base title={pageTitle} description={pageDesc} schema={schema}>
+<script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+
+<div class="breadcrumb">
+  <a href="/">Home</a>
+  <span>›</span>
+  <a href="/categories">Categories</a>
+  <span>›</span>
+  <a href={`/category/${categorySlug(drink.cat)}`}>{drink.cat}</a>
+  <span>›</span>
+  <span>{drink.name} {drink.style} {drink.size}</span>
+</div>
+
+<div class="drink-hero">
+  <div class="drink-hero-inner">
+    <div class="section-label">{drink.cat}</div>
+    <h1 class="drink-title">
+      Dutch Bros {drink.name}
+      <span class="drink-subtitle">{drink.style} · {drink.size}</span>
+    </h1>
+    {drink.allergy
+      ? <div class="allergy-tag">⚠ Contains: {drink.allergy}</div>
+      : <div class="allergy-tag dairy-ok">✓ Dairy free</div>
+    }
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-inner drink-layout">
+
+    <!-- LEFT: Main nutrition card -->
+    <div class="nut-main">
+      <div class="cal-card">
+        <div class="cal-big" style={`color:${col}`}>{drink.cal}</div>
+        <div class="cal-label">calories &nbsp;·&nbsp; {calPct}% of 2,000 cal daily goal</div>
+        <div class="cal-bar-track">
+          <div class="cal-bar-fill" style={`width:${calPct}%;background:${col}`}></div>
+        </div>
+      </div>
+
+      <div class="nut-grid">
+        <div class="nut-cell">
+          <div class="nut-val" style={drink.sugar > 50 ? 'color:#c83030' : drink.sugar > 25 ? 'color:#d07020' : ''}>{drink.sugar}g</div>
+          <div class="nut-lbl">Sugar</div>
+        </div>
+        <div class="nut-cell">
+          <div class="nut-val" style={drink.caffeine > 300 ? 'color:#c83030' : drink.caffeine > 150 ? 'color:#d07020' : ''}>{drink.caffeine}mg</div>
+          <div class="nut-lbl">Caffeine</div>
+        </div>
+        <div class="nut-cell">
+          <div class="nut-val" style={drink.protein >= 15 ? 'color:#1a6b4a' : ''}>{drink.protein}g</div>
+          <div class="nut-lbl">Protein</div>
+        </div>
+        <div class="nut-cell">
+          <div class="nut-val">{drink.fat}g</div>
+          <div class="nut-lbl">Total Fat</div>
+        </div>
+        <div class="nut-cell">
+          <div class="nut-val">{drink.carbs}g</div>
+          <div class="nut-lbl">Carbs</div>
+        </div>
+        <div class="nut-cell">
+          <div class="nut-val">{drink.sodium}mg</div>
+          <div class="nut-lbl">Sodium</div>
+        </div>
+      </div>
+
+      <div class="badge-row">
+        {badges.map(b => (
+          <span class={`hbadge hb-${b.cls}`}>{b.text}</span>
+        ))}
+      </div>
+
+      <!-- Daily value context -->
+      <div class="dv-section">
+        <div class="dv-title">% of Daily Recommended Values</div>
+        <div class="dv-row">
+          <span class="dv-name">Calories</span>
+          <div class="dv-bar-wrap"><div class="dv-bar" style={`width:${Math.min(100,Math.round(drink.cal/2000*100))}%;background:${col}`}></div></div>
+          <span class="dv-pct">{Math.min(100,Math.round(drink.cal/2000*100))}%</span>
+        </div>
+        <div class="dv-row">
+          <span class="dv-name">Sugar</span>
+          <div class="dv-bar-wrap"><div class="dv-bar" style={`width:${Math.min(100,Math.round(drink.sugar/25*100))}%;background:#e8a020`}></div></div>
+          <span class="dv-pct">{Math.min(100,Math.round(drink.sugar/25*100))}%</span>
+        </div>
+        <div class="dv-row">
+          <span class="dv-name">Caffeine</span>
+          <div class="dv-bar-wrap"><div class="dv-bar" style={`width:${Math.min(100,Math.round(drink.caffeine/400*100))}%;background:#7c5cbf`}></div></div>
+          <span class="dv-pct">{Math.min(100,Math.round(drink.caffeine/400*100))}%</span>
+        </div>
+        <div class="dv-note">Based on 2,000 cal / 25g sugar / 400mg caffeine per day for adults.</div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Sidebar -->
+    <div class="drink-sidebar">
+
+      <!-- All variations of this drink -->
+      {allVariations.length > 1 && (
+        <div class="sidebar-card">
+          <div class="sidebar-title">All {drink.name} variations</div>
+          <div class="var-list">
+            {allVariations.sort((a,b) => a.cal - b.cal).map(v => (
+              <a
+                href={`/drink/${drinkSlug(v)}`}
+                class={`var-row ${drinkSlug(v) === drinkSlug(drink) ? 'active' : ''}`}
+              >
+                <span class="var-name">{v.style} · {v.size}</span>
+                <span class="var-cal" style={`color:${calColor(v.cal)}`}>{v.cal} cal</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <!-- Lower-calorie alternatives -->
+      {alternatives.length > 0 && (
+        <div class="sidebar-card">
+          <div class="sidebar-title">Lower-calorie alternatives</div>
+          <div class="alt-list">
+            {alternatives.map(alt => (
+              <a href={`/drink/${drinkSlug(alt)}`} class="alt-row">
+                <div>
+                  <div class="alt-name">{alt.name}</div>
+                  <div class="alt-meta">{alt.style} · {alt.size} · {alt.cal} cal</div>
+                </div>
+                <span class="alt-save">−{drink.cal - alt.cal} cal</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <!-- CTA -->
+      <div class="sidebar-card cta-card">
+        <div class="sidebar-title">Compare this drink</div>
+        <p style="font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:1rem;">Use the calculator to compare {drink.name} side-by-side with any other drink on the menu.</p>
+        <a href="/#calculator" class="cta-btn-sm">Open calculator →</a>
+      </div>
+
+      <!-- Back to category -->
+      <a href={`/category/${categorySlug(drink.cat)}`} class="back-cat-link">
+        ← All {drink.cat} drinks
+      </a>
+
+    </div>
+
+  </div>
+</div>
+
+<!-- SEO TEXT SECTION -->
+<div class="section" style="background:var(--surface);padding-top:1rem;">
+  <div class="section-inner" style="max-width:760px;">
+    <h2 style="font-family:var(--font-head);font-size:1.3rem;font-weight:700;margin-bottom:0.75rem;">
+      Dutch Bros {drink.name} {drink.style} {drink.size} — Nutrition Summary
+    </h2>
+    <p style="font-size:15px;color:var(--text2);line-height:1.8;margin-bottom:1rem;">
+      The Dutch Bros {drink.name} in {drink.style} {drink.size} has <strong>{drink.cal} calories</strong>,
+      {drink.sugar}g of sugar, and {drink.caffeine}mg of caffeine.
+      {drink.cal === 0
+        ? ' This is a zero-calorie option — one of the lightest choices on the entire Dutch Bros menu.'
+        : drink.cal < 200
+        ? ` At under 200 calories, this is one of the lower-calorie options in the ${drink.cat} category.`
+        : drink.cal > 700
+        ? ` At over 700 calories, this is one of the more indulgent options — worth knowing before you order.`
+        : ` This sits in the middle of the calorie range for ${drink.cat} drinks.`
+      }
+    </p>
+    <p style="font-size:15px;color:var(--text2);line-height:1.8;margin-bottom:1rem;">
+      {drink.caffeine === 0
+        ? `This drink contains no caffeine, making it a good option if you're sensitive to stimulants or ordering later in the day.`
+        : drink.caffeine > 400
+        ? `With ${drink.caffeine}mg of caffeine, this drink exceeds the FDA's recommended daily limit of 400mg for healthy adults. Exercise caution if you're caffeine-sensitive.`
+        : drink.caffeine > 300
+        ? `At ${drink.caffeine}mg of caffeine, this is one of the stronger options on the Dutch Bros menu — close to the FDA's 400mg daily recommendation.`
+        : `This drink contains ${drink.caffeine}mg of caffeine, which is ${drink.caffeine < 100 ? 'relatively low compared to a standard espresso drink' : 'within a typical range for a coffee-based drink'}.`
+      }
+    </p>
+    {drink.protein >= 20 && (
+      <p style="font-size:15px;color:var(--text2);line-height:1.8;margin-bottom:1rem;">
+        With {drink.protein}g of protein, this is one of the higher-protein drinks on the Dutch Bros menu — comparable to or better than many dedicated protein supplements.
+      </p>
+    )}
+    <p style="font-size:15px;color:var(--text2);line-height:1.8;">
+      {!drink.allergy
+        ? `This variation contains no dairy allergens, making it suitable for customers who are lactose intolerant or avoiding dairy.`
+        : `This drink contains ${drink.allergy}. If you have a dairy allergy or intolerance, check with Dutch Bros for available substitutions.`
+      }
+      {' '}Nutrition data is sourced from the official Dutch Bros nutritional guide, updated through 2026.
+    </p>
+  </div>
+</div>
+
+<style>
+.drink-hero { background: var(--brand); color: #fff; padding: 2.5rem 1.5rem 2rem; }
+.drink-hero-inner { max-width: 1100px; margin: 0 auto; }
+.drink-hero .section-label { color: rgba(255,255,255,0.65); margin-bottom: 0.5rem; }
+.drink-title { font-family: var(--font-head); font-size: clamp(1.6rem,4vw,2.4rem); font-weight: 800; color: #fff; letter-spacing: -0.02em; line-height: 1.15; display: flex; flex-direction: column; gap: 6px; margin-bottom: 0.75rem; }
+.drink-subtitle { font-size: 1rem; font-weight: 400; opacity: 0.75; letter-spacing: 0; }
+.allergy-tag { display: inline-block; font-size: 13px; font-weight: 600; padding: 4px 12px; border-radius: 100px; }
+.allergy-tag { background: rgba(232,184,75,0.2); border: 1px solid rgba(232,184,75,0.4); color: #e8b84b; }
+.allergy-tag.dairy-ok { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); color: rgba(255,255,255,0.85); }
+
+.drink-layout { display: grid; grid-template-columns: 1fr 340px; gap: 2rem; align-items: start; }
+@media (max-width: 900px) { .drink-layout { grid-template-columns: 1fr; } }
+
+.cal-card { text-align: center; margin-bottom: 1.5rem; }
+.cal-big { font-family: var(--font-head); font-size: 5rem; font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
+.cal-label { font-size: 13px; color: var(--text3); margin-top: 6px; }
+.cal-bar-track { height: 8px; background: var(--surface2); border-radius: 4px; overflow: hidden; margin: 0.75rem auto; max-width: 300px; }
+.cal-bar-fill { height: 100%; border-radius: 4px; transition: width 0.5s; }
+
+.nut-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 1.25rem; }
+.nut-cell { background: var(--surface2); border-radius: var(--radius-sm); padding: 12px 8px; text-align: center; }
+.nut-val { font-family: var(--font-head); font-size: 1.35rem; font-weight: 700; }
+.nut-lbl { font-size: 11px; color: var(--text3); margin-top: 3px; text-transform: uppercase; letter-spacing: 0.06em; }
+
+.badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 1.5rem; }
+.hbadge { font-size: 12px; font-weight: 600; padding: 4px 11px; border-radius: 100px; }
+.hb-good { background: #e6f7ee; color: #1a6b4a; }
+.hb-warn { background: #fdf5e0; color: #9a6b00; }
+.hb-danger { background: #fdecea; color: #a02020; }
+.hb-info { background: #e8f0fc; color: #1a4a8a; }
+
+.dv-section { background: var(--surface2); border-radius: var(--radius-sm); padding: 1rem 1.25rem; }
+.dv-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text3); margin-bottom: 0.75rem; }
+.dv-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.dv-name { font-size: 13px; color: var(--text2); width: 70px; flex-shrink: 0; }
+.dv-bar-wrap { flex: 1; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+.dv-bar { height: 100%; border-radius: 3px; }
+.dv-pct { font-size: 12px; font-weight: 600; color: var(--text2); width: 36px; text-align: right; flex-shrink: 0; }
+.dv-note { font-size: 11px; color: var(--text3); margin-top: 8px; line-height: 1.5; }
+
+.sidebar-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1rem; }
+.sidebar-title { font-family: var(--font-head); font-size: 14px; font-weight: 700; margin-bottom: 0.75rem; color: var(--text); }
+.var-list, .alt-list { display: flex; flex-direction: column; gap: 2px; }
+.var-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 8px; border-radius: var(--radius-sm); font-size: 13px; transition: background 0.1s; }
+.var-row:hover { background: var(--surface2); }
+.var-row.active { background: var(--brand-pale); }
+.var-name { color: var(--text2); }
+.var-cal { font-weight: 600; font-size: 13px; }
+.alt-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; transition: color 0.1s; }
+.alt-row:last-child { border-bottom: none; }
+.alt-row:hover .alt-name { color: var(--brand); }
+.alt-name { font-weight: 500; color: var(--text); }
+.alt-meta { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.alt-save { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 100px; background: #e6f7ee; color: #1a6b4a; flex-shrink: 0; }
+
+.cta-card { background: var(--brand-pale); border-color: var(--brand-pale); }
+.cta-btn-sm { display: inline-block; background: var(--brand); color: #fff; padding: 8px 18px; border-radius: 100px; font-size: 13px; font-weight: 600; transition: background 0.15s; }
+.cta-btn-sm:hover { background: var(--brand-light); }
+
+.back-cat-link { display: block; text-align: center; font-size: 13px; font-weight: 500; color: var(--text3); padding: 0.5rem; transition: color 0.15s; }
+.back-cat-link:hover { color: var(--brand); }
+
+@media (max-width: 480px) {
+  .nut-grid { grid-template-columns: repeat(2,1fr); }
+  .cal-big { font-size: 3.5rem; }
+}
+</style>
+
+</Base>

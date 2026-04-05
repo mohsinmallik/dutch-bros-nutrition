@@ -1,0 +1,31 @@
+---
+import { DB } from '../data/drinks.js';
+import { drinkSlug, categorySlug, getCategories } from '../data/utils.js';
+
+const base = 'https://dutchbrosnutritioncalculator.netlify.app';
+const today = '2026-04-04';
+const categories = getCategories(DB);
+
+const urls = [
+  { loc: `${base}/`, priority: '1.0', changefreq: 'monthly' },
+  { loc: `${base}/categories`, priority: '0.9', changefreq: 'monthly' },
+  ...categories.map(cat => ({
+    loc: `${base}/category/${categorySlug(cat)}`,
+    priority: '0.8',
+    changefreq: 'monthly'
+  })),
+  ...DB.map(drink => ({
+    loc: `${base}/drink/${drinkSlug(drink)}`,
+    priority: '0.7',
+    changefreq: 'yearly'
+  }))
+];
+---
+<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls.map(u => `
+  <url>
+    <loc>${u.loc}</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>${u.changefreq}</changefreq>
+    <priority>${u.priority}</priority>
+  </url>`).join('')}
+</urlset>
